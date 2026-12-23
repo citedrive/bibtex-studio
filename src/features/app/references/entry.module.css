@@ -1,0 +1,110 @@
+.Entry {
+  cursor: pointer;
+  user-select: none;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--clr-border);
+  transition: box-shadow 300ms ease, background-color 300ms ease;
+
+  & .EntryCell {
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+    padding-right: 16px;
+    & .EntryTitle {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: var(--14px);
+      font-weight: 400;
+      line-height: 1.2;
+      padding-bottom: 2px;
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      line-clamp: 1;
+      -webkit-box-orient: vertical;
+      color: var(--highlight-color);
+    }
+    & span {
+      font-size: var(--12px);
+      font-weight: 500;
+      line-height: 1;
+    }
+  }
+  &:hover {
+    box-shadow: var(--shadow);
+    border-bottom: 1px solid transparent !important;
+  }
+  &:focus-visible {
+    box-shadow: 0 0 0 2px var(--clr-primary-hover);
+    outline-color: transparent;
+    outline-width: 2px;
+    outline-style: dotted;
+  }
+}
+
+.DetailedEntry {
+  cursor: pointer;
+  user-select: none;
+  min-height: 48px;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: var(--spacing-16);
+
+  border-bottom: 1px solid var(--clr-border);
+  transition: box-shadow 300ms ease, background-color 300ms ease;
+  & .EntryTitle {
+    color: black;
+  }
+  & .EntryAuthors {
+    font-size: var(--14px);
+  }
+  & .DetailedEntryCell {
+    padding: 24px 0;
+  }
+  &:hover {
+    box-shadow: var(--shadow);
+    background-color: #fff;
+    border-bottom: 1px solid transparent !important;
+  }
+  &:focus-visible {
+    outline: transparent;
+    border-bottom: 1px solid transparent;
+    box-shadow: 0 -3px 0 0 var(--focus-color),
+      /* top shadow */ 0 3px 0 0 var(--focus-color); /* bottom shadow */
+  }
+}
+
+.DragHandle {
+  cursor: grab;
+
+  min-width: 24px;
+  align-self: stretch;
+  display: inline-grid;
+  place-items: center;
+
+  margin-right: 16px;
+  margin-right: 8px;
+  border-right: 1px solid var(--clr-border);
+}
+
+& .Cell {
+  align-self: stretch;
+}
+
+.TypeTag {
+  display: inline-grid;
+  place-items: center;
+  padding: 2px 8px;
+  border-radius: 16px;
+  background-color: white;
+  background-color: var(--clr-border);
+  background-color: blue;
+  color: white;
+  background-color: rgb(61, 63, 65);
+  background-color: rgb(222, 231, 241);
+  background-color: rgb(81, 82, 82);
+  background-color: rgb(255, 255, 255);
+  color: rgb(79, 79, 79);
+}

@@ -1,0 +1,22 @@
+.Switch {
+  cursor: pointer;
+  border: none;
+  border-radius: 16px;
+  padding: 4px;
+  width: calc(32px + 2 * 4px);
+  display: flex;
+  align-items: center;
+}
+
+.Thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 100%;
+}
+
+.Switch:focus-visible {
+  box-shadow: 0 0 0 2px var(--clr-primary-hover);
+  outline-color: transparent;
+  outline-width: 2px;
+  outline-style: dotted;
+}

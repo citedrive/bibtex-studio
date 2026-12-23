@@ -1,0 +1,46 @@
+.Keyword {
+    cursor: pointer;
+    user-select: none;
+    height: 1.5rem;
+    max-height: 48px;
+    width: fit-content;
+    padding: 0 8px;
+    display: grid;
+    place-items: center;
+    border: none;
+    border-radius: var(--br-sm);
+    font-size: var(--12px);
+    font-weight: 500;
+    background-color: var(--clr-background-light);
+    background-color: #e1e1e1;
+    color: var(--clr-text-muted);
+    color: #666c6a;
+}
+
+.KeywordActive {
+    background-color:rgb(133, 133, 133);
+    color: #dfdfdf;
+}
+
+.EntryType {
+    cursor: pointer;
+    user-select: none;
+    height: 1.5rem;
+    max-height: 48px;
+    width: fit-content;
+    padding: 0 8px;
+    display: grid;
+    place-items: center;
+    border: none;
+    border-radius: var(--br-sm);
+    font-size: var(--12px);
+    font-weight: 500;
+    background-color: #e8f4fd;
+    color: #1976d2;
+    border: 1px solid #1976d2;
+}
+
+.EntryTypeActive {
+    background-color: #1976d2;
+    color: white;
+}

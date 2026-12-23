@@ -1,0 +1,169 @@
+:root {
+  --body-font: Satoshi, sans-serif;
+  --mono-font: Azeret, monospace;
+  --10px: 0.625rem;
+  --12px: 0.75rem;
+  --14px: 0.875rem;
+  --16px: 1rem;
+  --18px: 1.125rem;
+  --20px: 1.25rem;
+  --24px: 1.5rem;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  text-wrap: balance;
+}
+
+h1 {
+  user-select: none;
+}
+
+h2,
+h3 {
+  font-size: var(--12px);
+  font-weight: 600;
+  color: var(--color);
+}
+
+h3 {
+  margin-bottom: var(--spacing-4);
+}
+
+.fs-12 {
+  font-size: var(--12px);
+}
+
+.fs-14 {
+  font-size: var(--14px);
+}
+
+.fs-16 {
+  font-size: var(--16px);
+}
+
+.fw-300 {
+  font-weight: 300;
+}
+
+.fw-400 {
+  font-weight: 400;
+}
+
+.fw-500 {
+  font-weight: 500;
+}
+
+.fw-600 {
+  font-weight: 600;
+}
+
+.entry-title--sm {
+  /* font-family: var(--mono-font); */
+  /* font-family: Optima, Candara, "Noto Sans";
+  font-family: Charter, "Bitstream Charter", "Sitka Text", Cambria, serif; */
+  /* font-family: Gambetta; */
+  font-size: var(--14px);
+  font-weight: 400;
+  font-kerning: normal;
+  line-height: 1.5;
+  /* letter-spacing: -0.025rem; */
+
+  color: var(--highlight-color);
+}
+
+.entry-title--lg {
+  /* font-family: var(--mono-font); */
+  /* font-family: Charter, "Bitstream Charter", "Sitka Text", Cambria, serif;
+  font-family: Gambetta; */
+  /* font-family: var(--body-font); */
+  /* font-family: Gambetta; */
+  font-size: var(--16px);
+  font-weight: 400;
+  font-kerning: normal;
+  line-height: 1.5;
+  letter-spacing: -0.025rem;
+  color: var(--highlight-color);
+  /* max-width: 65ch;
+  width: 100%; */
+}
+
+.mono {
+  font-family: var(--mono-font);
+  font-weight: 600;
+  /* letter-spacing: -0.025rem; */
+}
+
+.hyperlink {
+  text-decoration: none;
+  color: var(--clr-text-base);
+  font-size: var(--14px);
+  font-weight: 500;
+  transition: color 300ms ease;
+  &:hover {
+    color: var(--clr-primary-hover);
+  }
+}
+
+.list-hyperlink {
+  width: 100%;
+  display: inline-block;
+  padding: 6px 8px;
+  text-decoration: none;
+  color: var(--clr-text-base);
+  border-radius: 8px;
+  font-size: var(--12px);
+  font-weight: 400;
+  line-height: 1;
+  transition: background-color 300ms ease;
+  &:hover {
+    background-color: var(--clr-primary-hover-light);
+  }
+}
+
+.hyperlink-underline {
+  color: var(--clr-text-base);
+  font-size: var(--14px);
+  font-weight: 500;
+  transition: color 300ms ease;
+  &:hover {
+    color: var(--clr-primary-hover);
+  }
+}
+
+.line-clamp-1 {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+}
+
+.welcome {
+  font-size: var(--20px);
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+/* .ProjectTitle {
+  font-family: var(--body-font);
+  font-family: Charter, "Bitstream Charter", "Sitka Text", Cambria, serif; 
+font-family: Gambetta, serif;
+  font-size: var(--18px);
+  font-weight: 400;
+  color: rgb(30, 30, 30);
+  letter-spacing: -0.025rem;
+}
+
+.DialogHeading {
+  font-size: var(--16px);
+  margin-bottom: 0.5rem;
+}
+
+.DialogParagraph {
+  font-size: var(--14px);
+  line-height: 1.5;
+} */
