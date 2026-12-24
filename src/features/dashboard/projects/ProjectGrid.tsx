@@ -67,7 +67,7 @@ export const CardGrid: React.FC = () => {
             className="fs-14"
             style={{ textAlign: "center", marginBottom: 16 }}
           >
-            {"Create a local project folder to get started."}
+            {"Create a project in this workspace to get started."}
           </p>
           <CreateProjectButton label={"Let's create your first project!"} />
         </div>

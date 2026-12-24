@@ -8,6 +8,7 @@ import {
   mkdir,
   pickDirectory,
   pickProjectFolder,
+  readDir,
   readText,
   removeDir,
   writeText,
@@ -16,14 +17,26 @@ import type {
   LibraryIndex,
   LoadedProject,
   LoadedReference,
+  LoadedWorkspace,
   ProjectFile,
   ProjectSnapshot,
+  WorkspaceFile,
+  WorkspacePointer,
 } from "./types";
 
 export const libraryRevision = atom(0);
+export const workspaceRevision = atom(0);
+export const workspaceSetupRequested = atom(false);
+
+let currentWorkspace: LoadedWorkspace | null = null;
 
 function bump() {
   libraryRevision.set(libraryRevision.get() + 1);
+}
+
+function bumpWorkspace() {
+  workspaceRevision.set(workspaceRevision.get() + 1);
+  bump();
 }
 
 function nowIso(): string {
@@ -53,6 +66,115 @@ async function libraryIndexPath(): Promise<string> {
   const root = await appDataDir();
   await mkdir(root);
   return joinPath(root, "library.json");
+}
+
+async function workspacePointerPath(): Promise<string> {
+  const root = await appDataDir();
+  await mkdir(root);
+  return joinPath(root, "workspace-pointer.json");
+}
+
+async function readWorkspacePointer(): Promise<string | null> {
+  const path = await workspacePointerPath();
+  if (!(await exists(path))) return null;
+  try {
+    const pointer = JSON.parse(await readText(path)) as WorkspacePointer;
+    return pointer.path?.trim() || null;
+  } catch {
+    return null;
+  }
+}
+
+async function writeWorkspacePointer(workspacePath: string): Promise<void> {
+  await writeText(
+    await workspacePointerPath(),
+    `${JSON.stringify({ path: workspacePath }, null, 2)}\n`,
+  );
+}
+
+function isWorkspaceFile(value: unknown): value is WorkspaceFile {
+  if (!value || typeof value !== "object") return false;
+  const file = value as WorkspaceFile;
+  return file.version === 1 && Boolean(file.id) && Boolean(file.name);
+}
+
+export function getWorkspace(): LoadedWorkspace | null {
+  return currentWorkspace;
+}
+
+export async function readWorkspace(path: string): Promise<LoadedWorkspace> {
+  const filePath = await joinPath(path, "workspace.json");
+  if (!(await exists(path)) || !(await exists(filePath))) {
+    throw new Error("This folder is not a CiteDrive workspace. workspace.json is missing.");
+  }
+  const meta = JSON.parse(await readText(filePath)) as unknown;
+  if (!isWorkspaceFile(meta)) {
+    throw new Error("This workspace file is not valid.");
+  }
+  return { path, meta };
+}
+
+async function persistWorkspace(workspace: LoadedWorkspace): Promise<LoadedWorkspace> {
+  currentWorkspace = workspace;
+  await writeWorkspacePointer(workspace.path);
+  workspaceSetupRequested.set(false);
+  bumpWorkspace();
+  return workspace;
+}
+
+export async function loadConfiguredWorkspace(): Promise<LoadedWorkspace | null> {
+  const path = await readWorkspacePointer();
+  if (!path) {
+    currentWorkspace = null;
+    return null;
+  }
+  try {
+    const workspace = await readWorkspace(path);
+    currentWorkspace = workspace;
+    return workspace;
+  } catch {
+    currentWorkspace = null;
+    return null;
+  }
+}
+
+export async function createWorkspace(name: string): Promise<LoadedWorkspace> {
+  const trimmed = name.trim();
+  if (!trimmed) {
+    throw new Error("Enter a workspace name.");
+  }
+  const parent = await pickDirectory();
+  if (!parent) {
+    throw new Error("Workspace creation was cancelled.");
+  }
+  const path = await joinPath(parent, slugName(trimmed));
+  if (await exists(path)) {
+    throw new Error("A folder with that workspace name already exists.");
+  }
+  await mkdir(path);
+  const meta: WorkspaceFile = {
+    version: 1,
+    id: newId(),
+    name: trimmed,
+    created: nowIso(),
+  };
+  await writeText(await joinPath(path, "workspace.json"), `${JSON.stringify(meta, null, 2)}\n`);
+  return persistWorkspace({ path, meta });
+}
+
+export async function openWorkspace(): Promise<LoadedWorkspace | null> {
+  const path = await pickProjectFolder();
+  if (!path) return null;
+  return persistWorkspace(await readWorkspace(path));
+}
+
+async function requireWorkspace(): Promise<LoadedWorkspace> {
+  if (currentWorkspace) return currentWorkspace;
+  const workspace = await loadConfiguredWorkspace();
+  if (!workspace) {
+    throw new Error("No workspace is configured.");
+  }
+  return workspace;
 }
 
 async function readLibraryIndex(): Promise<LibraryIndex> {
@@ -167,12 +289,12 @@ export async function loadProjectFromPath(path: string): Promise<LoadedProject> 
 }
 
 async function projectPathById(id: string): Promise<string> {
-  const index = await readLibraryIndex();
-  const entry = index.projects.find((project) => project.id === id);
-  if (!entry) {
-    throw new Error("Project is not in the local library.");
+  const projects = await listProjects();
+  const project = projects.find((entry) => entry.meta.id === id);
+  if (!project) {
+    throw new Error("Project is not in the current workspace.");
   }
-  return entry.path;
+  return project.path;
 }
 
 export async function loadProject(id: string): Promise<LoadedProject> {
@@ -180,16 +302,20 @@ export async function loadProject(id: string): Promise<LoadedProject> {
 }
 
 export async function listProjects(): Promise<LoadedProject[]> {
-  const index = await readLibraryIndex();
+  const workspace = await requireWorkspace();
+  const names = await readDir(workspace.path);
   const projects: LoadedProject[] = [];
-  for (const entry of index.projects) {
+  for (const name of names) {
+    if (name.startsWith(".") || name === "workspace.json") continue;
+    const path = await joinPath(workspace.path, name);
+    if (!(await exists(await joinPath(path, "project.json")))) continue;
     try {
-      projects.push(await loadProjectFromPath(entry.path));
+      projects.push(await loadProjectFromPath(path));
     } catch {
-      // Skip folders that were moved or deleted outside the app.
+      // Skip folders that are not readable projects.
     }
   }
-  return projects;
+  return projects.sort((left, right) => right.meta.modified.localeCompare(left.meta.modified));
 }
 
 function slugName(name: string): string {
@@ -197,11 +323,8 @@ function slugName(name: string): string {
 }
 
 export async function createProject(name: string): Promise<LoadedProject> {
-  const parent = await pickDirectory();
-  if (!parent) {
-    throw new Error("Project creation was cancelled.");
-  }
-  const path = await joinPath(parent, slugName(name));
+  const workspace = await requireWorkspace();
+  const path = await joinPath(workspace.path, slugName(name));
   if (await exists(path)) {
     throw new Error("A folder with that project name already exists.");
   }
@@ -228,11 +351,8 @@ export async function renameProject(id: string, name: string): Promise<LoadedPro
 
 export async function cloneProject(id: string, name: string): Promise<LoadedProject> {
   const project = await loadProject(id);
-  const parent = await pickDirectory();
-  if (!parent) {
-    throw new Error("Project copy was cancelled.");
-  }
-  const path = await joinPath(parent, slugName(name));
+  const workspace = await requireWorkspace();
+  const path = await joinPath(workspace.path, slugName(name));
   if (await exists(path)) {
     throw new Error("A folder with that project name already exists.");
   }

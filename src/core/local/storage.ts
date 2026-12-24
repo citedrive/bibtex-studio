@@ -32,7 +32,7 @@ export async function pickDirectory(): Promise<string | null> {
   if (isTauri()) {
     return pickNativeFolder();
   }
-  const name = window.prompt("Folder name for the local library", "BibTeX Studio Library");
+  const name = window.prompt("Parent folder name", "CiteDrive");
   return name?.trim() ? `browser://${name.trim()}` : null;
 }
 
@@ -40,7 +40,8 @@ export async function pickProjectFolder(): Promise<string | null> {
   if (isTauri()) {
     return pickNativeFolder();
   }
-  return null;
+  const path = window.prompt("Existing workspace folder", "browser://CiteDrive/Workspace");
+  return path?.trim() || null;
 }
 
 export async function appDataDir(): Promise<string> {

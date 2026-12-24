@@ -9,6 +9,7 @@ import Switch from "../../components/switch/Switch";
 import { useTheme } from "../theme/hooks/useTheme";
 import { useStore } from "@nanostores/react";
 import { bibtexModeStore } from "../../core/stores/bibtexModeStore";
+import { workspaceSetupRequested } from "../../core/local/store";
 
 export function Settings() {
   const { theme, toggleTheme } = useTheme();
@@ -95,8 +96,8 @@ export function Settings() {
             </div>
           </DropdownMenuGroup>
           <DropdownSeperator />
-          <DropdownMenu.Item disabled>
-            {"Offline library"}
+          <DropdownMenu.Item onSelect={() => workspaceSetupRequested.set(true)}>
+            {"Switch workspace"}
           </DropdownMenu.Item>
         </>
       </Dropdown>

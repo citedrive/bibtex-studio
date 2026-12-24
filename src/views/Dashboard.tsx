@@ -5,28 +5,16 @@ import { CreateProjectButton } from "../features/dashboard/create/createProject"
 import { Settings } from "../features/settings/Settings";
 import { useRef, useState } from "react";
 import { Button } from "../components/button/Button";
-import { openProjectFolder } from "../core/local/store";
-import { useNavigate } from "react-router-dom";
+import { getWorkspace, workspaceSetupRequested } from "../core/local/store";
 
 export default function Dashboard() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [isScrolled, setIsScrolled] = useState(false);
-  const navigate = useNavigate();
+  const workspace = getWorkspace();
   const handleScroll = () => {
     if (containerRef.current) {
       const scrollTop = containerRef.current.scrollTop;
       setIsScrolled(scrollTop > 0);
-    }
-  };
-
-  const handleOpen = async () => {
-    try {
-      const project = await openProjectFolder();
-      if (project) {
-        navigate(`/${project.meta.id}/${project.meta.name}`);
-      }
-    } catch (error) {
-      window.alertToast(error instanceof Error ? error.message : String(error), "error");
     }
   };
 
@@ -46,16 +34,20 @@ export default function Dashboard() {
         </div>
         <div className="flex flex-col gap-8" style={{ padding: "0 24px 16px 24px" }}>
           <CreateProjectButton label={"New project"} />
-          <Button size="lg" label={"Open project folder"} onClick={handleOpen} />
+          <Button
+            size="lg"
+            label={"Switch workspace"}
+            onClick={() => workspaceSetupRequested.set(true)}
+          />
         </div>
         <div
           className="flex-1 flex flex-col justify-end gap-16"
           style={{ padding: "0 24px" }}
         >
           <div>
-            <h3 id="help">{"Local library"}</h3>
+            <h3 id="help">{workspace?.meta.name ?? "CiteDrive Workspace"}</h3>
             <p className="fs-12" style={{ color: "var(--clr-text-muted)", marginTop: 8 }}>
-              {"Each project is a folder with project.json and library.bib. Saved states live in snapshots/."}
+              {"Projects live in this workspace as folders with project.json and library.bib."}
             </p>
           </div>
         </div>

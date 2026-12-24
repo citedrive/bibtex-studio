@@ -84,7 +84,7 @@ export function CreateProjectButton({ label }: { label: string }) {
         <Button primary size="lg" label={label} hashpopup="dialog" />
       }
       title={"New project"}
-      description={"Choose a parent folder. The project is stored as a local folder with JSON and BibTeX."}
+      description={"The project is stored as a folder inside the current workspace."}
       children={Form}
       onOpenChange={() => setTitle("")}
     />

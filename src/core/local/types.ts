@@ -42,6 +42,22 @@ export type LibraryIndex = {
   projects: LibraryEntry[];
 };
 
+export type WorkspaceFile = {
+  version: 1;
+  id: string;
+  name: string;
+  created: string;
+};
+
+export type WorkspacePointer = {
+  path: string;
+};
+
+export type LoadedWorkspace = {
+  path: string;
+  meta: WorkspaceFile;
+};
+
 export type LoadedReference = {
   id: string;
   citationKey: string;

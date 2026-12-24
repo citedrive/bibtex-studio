@@ -4,23 +4,25 @@ Offline Tauri app for local BibTeX libraries. The dashboard and project screens 
 
 Accounts, collaboration, billing, share links, and online search are not part of this app.
 
-## Project folder
+## Workspace
 
-A project is a folder:
+A CiteDrive Workspace is the root folder for every project:
 
 ```text
-My project/
-  project.json
-  library.bib
-  snapshots/
-    <state-id>/
-      project.json
-      library.bib
+Research/
+  workspace.json
+  Thesis/
+    project.json
+    library.bib
+    snapshots/
+      <state-id>/
+        project.json
+        library.bib
 ```
 
-`project.json` stores the project id, name, lists, reference ids, and saved states. `library.bib` stores the current BibTeX entries. Saving a state copies both files into `snapshots/`.
+`workspace.json` stores the workspace id, name, and creation time. Each project folder still holds `project.json`, `library.bib`, and `snapshots/`.
 
-The app keeps a local index of opened project folders in its application data directory.
+On first launch, or when the saved path is missing or invalid, the app shows a setup screen with **Create Workspace** and **Open Workspace**. The chosen path is stored in the application data directory as `workspace-pointer.json` and loaded automatically on later launches.
 
 ## Run
 
@@ -41,7 +43,7 @@ pnpm tauri:build
 
 ## Design
 
-The app imports `@citedrive/storybook` and calls `applyTheme`. Screen stories live in the design system as `Views/bibtex-studio/dashboard` and `Views/bibtex-studio/project`.
+The app imports `@citedrive/storybook` and calls `applyTheme`. Screen stories live in the design system as `Views/bibtex-studio/workspace`, `Views/bibtex-studio/dashboard` and `Views/bibtex-studio/project`.
 
 ## Tickets
 
