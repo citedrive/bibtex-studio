@@ -1,9 +1,6 @@
-import { applyTheme } from "@citedrive/storybook/tokens";
-
 export type Theme = "light" | "dark";
 
 export const setTheme = (theme: Theme) => {
-  applyTheme(document.documentElement, theme);
   document.documentElement.setAttribute("data-theme", theme);
   localStorage.setItem("theme", theme);
 };

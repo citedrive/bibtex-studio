@@ -16,7 +16,7 @@ export default function AddReferenceMenu() {
     <>
       <Dropdown
         label={"Add Reference"}
-        alignment="start"
+        alignment="end"
         trigger={<Button primary size="md" label={"+ Add Reference"} hashpopup="menu" />}
       >
         <DropdownMenuGroup>

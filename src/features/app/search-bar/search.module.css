@@ -1,5 +1,7 @@
 .Searchbar {
   height: 40px;
+  min-width: 180px;
+  flex: 1 1 180px;
   display: flex;
   align-items: center;
   padding: 0 3px 0 3px;

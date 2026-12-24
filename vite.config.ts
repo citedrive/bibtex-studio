@@ -7,15 +7,9 @@ export default defineConfig({
   resolve: {
     dedupe: ["react", "react-dom"],
   },
-  optimizeDeps: {
-    exclude: ["@citedrive/storybook"],
-  },
   server: {
     port: 1420,
     strictPort: true,
-    fs: {
-      allow: ["../.."],
-    },
   },
   preview: {
     port: 1420,

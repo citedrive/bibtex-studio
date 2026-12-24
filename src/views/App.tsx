@@ -8,6 +8,7 @@ import { Toolbar } from "../features/app/tool-bar/Toolbar";
 import ReferenceList from "../features/app/references/ReferenceList";
 import { BibtexEntryEditor } from "../features/bibtex-editor";
 import Keywords from "../features/app/keywords/Keywords";
+import AddReferenceMenu from "../features/app/tool-bar/AddReferenceMenu";
 import { resetTags } from "../core/stores/tagStore";
 import { setEditorMode } from "../core/stores/editorModeStore";
 
@@ -73,16 +74,23 @@ function Project() {
           style={{
             gap: "var(--spacing-16)",
             padding: "16px 16px 16px 16px",
+            flexWrap: "wrap",
           }}
         >
           <div
             className="flex items-center"
-            style={{ flex: 1, gap: "var(--spacing-4)" }}
+            style={{ flex: "1 1 280px", gap: "var(--spacing-4)", flexWrap: "wrap", minWidth: 0 }}
           >
             <Search />
             <Keywords />
           </div>
-          <Settings />
+          <div
+            className="flex items-center"
+            style={{ gap: "var(--spacing-8)", flexShrink: 0 }}
+          >
+            <AddReferenceMenu />
+            <Settings />
+          </div>
         </div>
 
         <div

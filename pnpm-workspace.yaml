@@ -1,6 +1,5 @@
 engineStrict: true
 allowBuilds:
-  "@citedrive/storybook@file:../../artifacts/design-system": true
   esbuild: true
 overrides:
   bibtex-tidy: 1.14.0

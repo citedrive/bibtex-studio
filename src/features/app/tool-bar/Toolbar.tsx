@@ -12,7 +12,6 @@ import CopyToAnotherProject from "./icon-buttons/CopyToAnotherProject";
 import CiteItems from "./icon-buttons/CiteItems";
 import DeleteItems from "./icon-buttons/DeleteItems";
 import ViewToggle from "../viewToggle/ViewToggle";
-import AddReferenceMenu from "./AddReferenceMenu";
 export const Toolbar = ({
   isViewExtended,
   setIsViewExtended,
@@ -23,7 +22,7 @@ export const Toolbar = ({
   const { selectedIdsCount, allIdsCount } = useStore(selectedStore);
   return (
     <>
-      <div className="flex items-center" style={{ gap: "var(--spacing-4)", flexWrap: "wrap" }}>
+      <div className="flex items-center" style={{ gap: "var(--spacing-4)" }}>
         <Checkbox
           id="Select all"
           labelVisible
@@ -48,7 +47,6 @@ export const Toolbar = ({
         <CopyToAnotherProject disabled={selectedIdsCount === 0} />
         <CiteItems disabled={selectedIdsCount === 0} />
         <DeleteItems disabled={selectedIdsCount === 0} />
-        <AddReferenceMenu />
       </div>
 
       <div
