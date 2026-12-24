@@ -131,7 +131,7 @@ const ReferenceItem: React.FC<ReferenceItemProps> = ({
                       ? "var(--clr-article-text)"
                       : refData.entryType === "book"
                       ? "var(--clr-book-text)"
-                      : "black",
+                      : "var(--clr-text-base)",
                 }}
               >
                 @{refData.entryType}
@@ -244,7 +244,7 @@ const ReferenceItem: React.FC<ReferenceItemProps> = ({
                       ? "var(--clr-article-text)"
                       : refData.entryType === "book"
                       ? "var(--clr-book-text)"
-                      : "black",
+                      : "var(--clr-text-base)",
                 }}
               >
                 @{refData.entryType}

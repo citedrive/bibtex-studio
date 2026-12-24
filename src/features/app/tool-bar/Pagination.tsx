@@ -16,7 +16,7 @@ const Pagination: React.FC = () => {
       className="flex items-center gap-2"
       style={{ 
         fontSize: "14px",
-        color: "var(--clr-text-secondary)",
+        color: "var(--clr-text-muted)",
         fontFamily: "var(--font-sans)",
         height: "34px"
       }}

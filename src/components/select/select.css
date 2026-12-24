@@ -10,6 +10,7 @@
 .react-select__placeholder {
   padding: 0 8px;
   font-size: var(--14px);
+  color: var(--clr-text-muted);
 }
 
 .react-select-container:focus-within {
@@ -61,6 +62,7 @@
 
 .react-select__option:hover {
   background: var(--clr-primary-hover-light);
+  color: var(--clr-hover-text);
 }
 
 .react-select__clear-indicator {
@@ -71,7 +73,8 @@
   place-items: center;
   border-radius: var(--br-md);
   &:hover {
-    background-color: var(--clr-border);
+    background-color: var(--clr-primary-hover-light);
+    color: var(--clr-hover-text);
   }
 }
 

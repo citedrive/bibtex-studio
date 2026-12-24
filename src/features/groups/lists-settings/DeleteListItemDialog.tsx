@@ -46,7 +46,7 @@ export default function DeleteListItemDialog({
               width="15"
               height="15"
               viewBox="0 0 15 15"
-              fill={active ? "hsl(180, 3%, 11%)" : "var(--clr-text-base)"}
+              fill="var(--clr-text-base)"
               xmlns="http://www.w3.org/2000/svg"
             >
               <path

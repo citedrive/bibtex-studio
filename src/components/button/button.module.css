@@ -10,13 +10,14 @@
   border: 1px solid var(--clr-border);
   border-radius: 8px;
   background-color: inherit;
-  color: var(--clr-text-muted);
+  color: var(--clr-text-base);
   font-weight: 500;
   line-height: 1;
   transition: transform 200ms ease, background-color 200ms ease,
     color 200ms ease;
   &:hover {
-    background-color: var(--clr-border);
+    background-color: var(--clr-primary-hover-light);
+    color: var(--clr-hover-text);
   }
   &:active {
     transform: scale(1.025);
@@ -31,8 +32,31 @@
 
 .button:disabled,
 .button[disabled] {
-  opacity: 0.2;
+  opacity: 1;
+  cursor: not-allowed;
+  color: var(--clr-text-muted);
+  background-color: var(--clr-background-dark);
+  border-color: var(--clr-border);
   transform: none;
+}
+
+.button:disabled:hover,
+.button[disabled]:hover {
+  background-color: var(--clr-background-dark);
+  color: var(--clr-text-muted);
+}
+
+.primary:disabled,
+.primary[disabled] {
+  color: var(--clr-text-muted);
+  background-color: var(--clr-background-dark);
+  border-color: var(--clr-border);
+}
+
+.primary:disabled:hover,
+.primary[disabled]:hover {
+  background-color: var(--clr-background-dark);
+  color: var(--clr-text-muted);
 }
 
 .--sm {
@@ -72,6 +96,7 @@
   border: 1px solid var(--clr-primary-background);
   &:hover {
     background-color: var(--clr-primary-hover);
+    color: var(--clr-primary-text-base);
   }
 }
 
@@ -81,6 +106,7 @@
   border: none;
   &:hover {
     background-color: var(--clr-primary-hover-light);
+    color: var(--clr-hover-text);
   }
 }
 
@@ -90,19 +116,16 @@
     transform: scale(1.035);
   }
   &:hover {
-    background-color: #e4e7ef;
+    background-color: var(--clr-primary-hover-light);
+    color: var(--clr-hover-text);
   }
-}
-
-.button:disabled,
-.button[disabled] {
-  opacity: 0.2;
-  transform: none;
 }
 
 .iconButton:disabled,
 .iconButton[disabled] {
-  opacity: 0.4;
+  opacity: 1;
+  color: var(--clr-text-muted);
+  cursor: not-allowed;
   transform: none;
 }
 
@@ -118,7 +141,8 @@
   width: calc(100% - 24px);
   color: var(--text-color);
   &:hover {
-    background-color: rgb(241, 241, 241);
+    background-color: var(--clr-primary-hover-light);
+    color: var(--clr-hover-text);
   }
 }
 

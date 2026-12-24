@@ -42,7 +42,7 @@
 }
 
 body {
-  background-color: var(--background);
+  background-color: var(--clr-page-background);
   color: var(--clr-text-base);
   overflow: hidden;
 }

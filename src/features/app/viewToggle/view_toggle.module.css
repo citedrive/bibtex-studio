@@ -11,7 +11,7 @@
   & .ToggleIndicator {
     width: 28px;
     height: 28px;
-    background-color: var(--clr-primary-hover-light);
+    background-color: var(--clr-control-selected);
     border-radius: 6px;
   }
   & .ToggleButtonGroup {
@@ -32,6 +32,9 @@
     place-items: center;
     & svg {
       stroke: var(--clr-text-base);
+    }
+    &[aria-pressed="true"] svg {
+      stroke: var(--clr-primary-text-base);
     }
   }
 }

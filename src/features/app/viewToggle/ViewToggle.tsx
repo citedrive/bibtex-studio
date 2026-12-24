@@ -36,7 +36,7 @@ export default function ViewToggle({
         <button
           onClick={toggleView}
           className={styles.ToggleButton}
-          aria-pressed={view === true}
+          aria-pressed={view === false}
         >
           <span className="visually-hidden">{"Compact view"}</span>
           <svg

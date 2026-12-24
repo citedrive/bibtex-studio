@@ -11,15 +11,15 @@
     border-radius: var(--br-sm);
     font-size: var(--12px);
     font-weight: 500;
-    background-color: var(--clr-background-light);
-    background-color: #e1e1e1;
-    color: var(--clr-text-muted);
-    color: #666c6a;
+    background-color: var(--clr-background-dark);
+    color: var(--clr-text-base);
+    border: 1px solid var(--clr-border);
 }
 
 .KeywordActive {
-    background-color:rgb(133, 133, 133);
-    color: #dfdfdf;
+    background-color: var(--clr-primary-background);
+    color: var(--clr-primary-text-base);
+    border-color: var(--clr-primary-background);
 }
 
 .EntryType {
@@ -35,12 +35,13 @@
     border-radius: var(--br-sm);
     font-size: var(--12px);
     font-weight: 500;
-    background-color: #e8f4fd;
-    color: #1976d2;
-    border: 1px solid #1976d2;
+    background-color: var(--clr-article-background);
+    color: var(--clr-article-text);
+    border: 1px solid var(--clr-article-text);
 }
 
 .EntryTypeActive {
-    background-color: #1976d2;
-    color: white;
+    background-color: var(--clr-primary-background);
+    color: var(--clr-primary-text-base);
+    border-color: var(--clr-primary-background);
 }

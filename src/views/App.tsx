@@ -73,13 +73,13 @@ function Project() {
           className="flex items-center justify-between"
           style={{
             gap: "var(--spacing-16)",
-            padding: "16px 16px 16px 16px",
+            padding: "16px 24px",
             flexWrap: "wrap",
           }}
         >
           <div
             className="flex items-center"
-            style={{ flex: "1 1 280px", gap: "var(--spacing-4)", flexWrap: "wrap", minWidth: 0 }}
+            style={{ flex: "1 1 280px", gap: "var(--spacing-8)", flexWrap: "wrap", minWidth: 0 }}
           >
             <Search />
             <Keywords />
@@ -97,7 +97,7 @@ function Project() {
           id=""
           className="flex items-center justify-between"
           style={{
-            padding: "0 16px 16px 16px",
+            padding: "0 24px 16px 24px",
             borderBottom: "1px solid var(--clr-border)",
             boxShadow: isScrolled ? "var(--scroll-shadow)" : "none",
             flexWrap: "wrap",

@@ -27,9 +27,6 @@ export default function Switch({
       <span className="visually-hidden">{checked ? "On" : "Off"}</span>
       <motion.div
         className={styles.Thumb}
-        style={{
-          backgroundColor: "var(--clr-switch-thumb)",
-        }}
         layout
         transition={{
           type: "spring",

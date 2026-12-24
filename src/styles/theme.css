@@ -1,17 +1,13 @@
 /* @import "@radix-ui/colors/sand.css"; */
 
 :root {
-  --clr-switch-background: hsl(233, 9%, 82%);
-  --clr-switch-background-checked: hsl(120, 100%, 71.8%);
-  --clr-switch-thumb: hsl(0, 0%, 100%);
-
   /* Accent colors */
 
   --clr-highlight-background: hsl();
   --clr-highlight-heading: hsl();
   --clr-highlight-text-base: hsl();
 
-  --clr-error-background: hsl(356, 79%, 55%);
+  --clr-error-background: hsl(356, 79%, 48%);
   --clr-error-text-heading: hsl();
   --clr-error-text-base: hsl();
 
@@ -28,6 +24,14 @@
   --clr-article-text: rgb(20, 39, 149);
   --clr-book-background: rgb(199, 242, 220);
   --clr-book-text: rgb(25, 51, 42);
+}
+
+:root {
+  --background: var(--clr-page-background);
+  --text-color: var(--clr-text-base);
+  --color: var(--clr-text-base);
+  --highlight-color: var(--clr-text-base);
+  --focus-color: var(--clr-primary-hover);
 }
 
 :root[data-theme="light"] {
@@ -48,11 +52,12 @@
 
   /* Greys */
 
-  --clr-text-heading: #fff; /* headings and labels */
+  --clr-text-heading: hsl(180, 3%, 11%); /* headings and labels */
   --clr-text-base: hsl(180, 3%, 11%); /* darkest */
   --clr-text-muted: hsl(180, 4%, 30%);
+  --clr-text-secondary: hsl(180, 4%, 30%);
   --clr-checked: hsl();
-  --clr-border: hsl(231, 8%, 83%);
+  --clr-border: hsl(231, 8%, 56%);
 
   /* not happy with the naming here */
 
@@ -67,7 +72,13 @@
   --clr-primary-text-base: hsl(175, 75%, 10%); /* darkest */
   --clr-primary-hover: hsl(175, 88%, 51.2%); /* light */
   --clr-primary-hover-text: hsl(176, 83%, 7%);
-  --clr-primary-hover-light: hsla(180, 6%, 81%, 1.00); /* lightest */
+  --clr-primary-hover-light: hsl(180, 6%, 52%);
+  --clr-hover-text: hsl(180, 3%, 11%);
+  --clr-control-selected: hsl(180, 10%, 52%);
+  --clr-switch-background: hsl(231, 8%, 46%);
+  --clr-switch-background-checked: hsl(175, 70%, 32%);
+  --clr-switch-thumb: hsl(0, 0%, 100%);
+  --clr-switch-thumb-checked: hsl(0, 0%, 100%);
   --clr-primary-background: hsl(
     175,
     70%,
@@ -119,9 +130,10 @@
 
   --clr-text-heading: #fff; /* headings and labels */
   --clr-text-base: hsl(180, 23%, 93%); /* lightest */
-  --clr-text-muted: hsl(180, 14%, 81.8%);
+  --clr-text-muted: hsl(180, 14%, 86%);
+  --clr-text-secondary: hsl(180, 14%, 86%);
   --clr-checked: hsl();
-  --clr-border: hsl(240, 0.6%, 34.7%);
+  --clr-border: hsl(240, 2%, 72%);
 
   --clr-background-light: hsl(180, 4.2%, 37.6%);
   --clr-background-medium: hsl(180, 5.2%, 22.7%);
@@ -133,8 +145,13 @@
   
   --clr-primary-text-base: hsl(175, 75%, 10%); /* darkest */
   --clr-primary-hover: hsl(175, 88%, 51.2%); /* lightest */
-  --clr-primary-hover-light: hsl(174, 55.6%, 89.4%); /* lightest */
-  --clr-primary-hover-light: hsl(180, 5.2%, 19%); /* lightest */
+  --clr-primary-hover-light: hsl(175, 70%, 50%);
+  --clr-hover-text: hsl(175, 75%, 10%);
+  --clr-control-selected: hsl(180, 8%, 72%);
+  --clr-switch-background: hsl(180, 4%, 74%);
+  --clr-switch-background-checked: hsl(175, 70%, 50%);
+  --clr-switch-thumb: hsl(180, 5%, 12%);
+  --clr-switch-thumb-checked: hsl(175, 75%, 10%);
   --clr-primary-hover-text: hsl(176, 83%, 7%);
   --clr-primary-background: hsl(
     175,
@@ -143,7 +160,7 @@
   ); /* medium - button background etc. */
 
     /* --clr-marked */
-  --clr-error-text: hsl(356, 97%, 72%);
+  --clr-error-text: hsl(356, 97%, 76%);
   --shadow: 0 2px 20px rgba(188, 212, 210, 0.1);
   --scroll-shadow: 0 12px 12px rgba(188, 212, 210, 0.1);
 
@@ -157,7 +174,7 @@
   --editor-hover: hsla(180, 5%, 17%, 1.00);
 
   --editor-cursor: #b9beff;
-  --editor-placeholder: hsl(20 5% 11%);
+  --editor-placeholder: hsl(180, 14%, 86%);
   --editor-activeLine: var(--clr-background-light);
 }
 

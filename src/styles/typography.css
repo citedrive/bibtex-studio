@@ -27,7 +27,7 @@ h2,
 h3 {
   font-size: var(--12px);
   font-weight: 600;
-  color: var(--color);
+  color: var(--clr-text-base);
 }
 
 h3 {
@@ -122,6 +122,7 @@ h3 {
   transition: background-color 300ms ease;
   &:hover {
     background-color: var(--clr-primary-hover-light);
+    color: var(--clr-hover-text);
   }
 }
 

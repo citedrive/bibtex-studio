@@ -153,7 +153,10 @@ export default function SelectComponent({
       fontSize: "var(--12px)",
       fontWeight: 400,
       color: "var(--clr-text-base)",
-      backgroundColor: state.isFocused ? "rgba(0, 0, 0, 0.08)" : "transparent",
+      backgroundColor: state.isFocused
+        ? "var(--clr-primary-hover-light)"
+        : "transparent",
+      color: state.isFocused ? "var(--clr-hover-text)" : "var(--clr-text-base)",
       padding: "8px 12px",
       cursor: "pointer",
     }),

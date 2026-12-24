@@ -103,7 +103,9 @@ const CopyToAnotherProject = ({ disabled }: { disabled?: boolean }) => {
               style={{
                 padding: "0.5rem",
                 borderRadius: "4px",
-                border: "1px solid #ccc",
+                border: "1px solid var(--clr-border)",
+                backgroundColor: "var(--clr-background-light)",
+                color: "var(--clr-text-base)",
                 fontSize: "1rem",
               }}
             >

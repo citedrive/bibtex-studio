@@ -28,7 +28,7 @@ const lightTheme = createTheme({
     { tag: t.className, color: "#19209eff", fontWeight: 600 },
     { tag: t.keyword, color: "#826335ff", fontWeight: 600 },
     { tag: t.labelName, color: "#194a7b", fontWeight: 800 },
-    { tag: t.tagName, color: "#008a02" },
+    { tag: t.tagName, color: "#007a02" },
     { tag: t.variableName, color: "#1a00db" },
   ],
 });
@@ -94,6 +94,7 @@ const editorTheme = EditorView.theme({
   ".cm-placeholder": {
     fontWeight: 600,
     fontSize: "var(--14px)",
+    color: "var(--clr-text-muted)",
   },
   ".cm-activeLineGutter": {
   },

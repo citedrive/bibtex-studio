@@ -62,6 +62,7 @@
 
   & .react-select__option:hover {
     background: var(--clr-primary-hover-light);
+    color: var(--clr-hover-text);
   }
 
   & .react-select__clear-indicator {
@@ -72,7 +73,8 @@
     place-items: center;
     border-radius: var(--br-md);
     &:hover {
-      background-color: var(--clr-border);
+      background-color: var(--clr-primary-hover-light);
+      color: var(--clr-hover-text);
     }
   }
 

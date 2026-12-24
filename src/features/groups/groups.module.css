@@ -39,12 +39,12 @@
     display: flex;
   }
   & .GroupItemButton:hover {
-    color: var(--clr-text-base);
+    color: var(--clr-hover-text);
   }
   &:hover {
     background-color: var(--clr-primary-hover-light);
     border-left: 1.25px solid var(--clr-primary-hover) !important;
-    color: var(--clr-text-base);
+    color: var(--clr-hover-text);
   }
 }
 

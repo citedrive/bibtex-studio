@@ -89,14 +89,14 @@ const GroupAccordion: React.FC = () => {
 
   return (
     <>
-      <div style={{ padding: "0 16px" }}>
+      <div style={{ padding: "0 16px 8px" }}>
         <SelectAll />
       </div>
 
       <div>
         <header
           className="flex items-center justify-between"
-          style={{ padding: "24px 24px 8px 24px" }}
+          style={{ padding: "16px 16px 8px 16px" }}
         >
           <h3 id="groups" className="flex items-center gap-4">
             <svg
@@ -114,7 +114,7 @@ const GroupAccordion: React.FC = () => {
             </svg>
             <span className="fs-500">{"Groups"}</span>
           </h3>
-          <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
             <Button
               label={"Add new group"}
               withIcon
@@ -151,8 +151,8 @@ const GroupAccordion: React.FC = () => {
                   <div
                   className="fs-14"
                     style={{
-                      margin: "0 16px 0 32px",
-                      padding: "4px 4px 4px 12px",
+                      margin: "0 16px 0 24px",
+                      padding: "8px 12px",
                       border: "1px solid var(--clr-border)",
                       borderTopRightRadius: 32,
                       borderBottomRightRadius: 32,

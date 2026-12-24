@@ -93,7 +93,7 @@ const GroupItem: React.FC<GroupItemProps> = ({
               group.id === activeGroupId
                 ? "var(--clr-primary-text-base)"
                 : isDragOver
-                ? "var(--clr-text-base)"
+                ? "var(--clr-hover-text)"
                 : "",
           }}
         >
@@ -121,7 +121,7 @@ const GroupItem: React.FC<GroupItemProps> = ({
                 group.id === activeGroupId
                   ? "var(--clr-primary-text-base)"
                   : isDragOver
-                  ? "var(--clr-text-base)"
+                  ? "var(--clr-hover-text)"
                   : "",
             }}
           >
@@ -142,9 +142,7 @@ const GroupItem: React.FC<GroupItemProps> = ({
                   height="15"
                   viewBox="0 0 15 15"
                   fill={
-                    group.id === activeGroupId
-                      ? "hsl(180, 3%, 11%)"
-                      : "var(--clr-text-base)"
+                    "var(--clr-text-base)"
                   }
                   xmlns="http://www.w3.org/2000/svg"
                 >

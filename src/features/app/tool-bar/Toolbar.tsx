@@ -22,7 +22,7 @@ export const Toolbar = ({
   const { selectedIdsCount, allIdsCount } = useStore(selectedStore);
   return (
     <>
-      <div className="flex items-center" style={{ gap: "var(--spacing-4)" }}>
+      <div className="flex items-center" style={{ gap: "var(--spacing-8)" }}>
         <Checkbox
           id="Select all"
           labelVisible

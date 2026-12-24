@@ -12,6 +12,11 @@
   width: 16px;
   height: 16px;
   border-radius: 100%;
+  background-color: var(--clr-switch-thumb);
+}
+
+.Switch[aria-checked="true"] .Thumb {
+  background-color: var(--clr-switch-thumb-checked);
 }
 
 .Switch:focus-visible {

@@ -120,7 +120,7 @@ export default function WorkspaceSetup({ onReady }: WorkspaceSetupProps) {
             </div>
           </form>
 
-          <div className="flex flex-col gap-12">
+          <div className="flex flex-col gap-16">
             <h2 className="fs-14 fw-600" style={{ margin: 0 }}>
               {"Open Workspace"}
             </h2>

@@ -39,9 +39,11 @@
 .--article {
   background-color: var(--clr-article-background);
   color: var(--clr-article-text);
+  border: 1px solid var(--clr-article-text);
 }
 
 .--book {
   background-color: var(--clr-book-background);
   color: var(--clr-book-text);
+  border: 1px solid var(--clr-book-text);
 }
