@@ -1,22 +1,50 @@
+import { useState } from "react";
+import { useParams } from "react-router-dom";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
+import { AnimatePresence, motion } from "motion/react";
 import { IconButton } from "../../components/button/Button";
 import Dropdown, {
   DropdownMenuGroup,
   DropdownMenuLabel,
   DropdownSeperator,
 } from "../../components/dropdown/Dropdown";
+import dropdownStyles from "../../components/dropdown/dropdown.module.css";
 import Switch from "../../components/switch/Switch";
 import { useTheme } from "../theme/hooks/useTheme";
 import { useStore } from "@nanostores/react";
 import { bibtexModeStore } from "../../core/stores/bibtexModeStore";
-import { workspaceSetupRequested } from "../../core/local/store";
+import { loadProject, workspaceSetupRequested } from "../../core/local/store";
+import DialogContent from "../prompt-bar/components/DialogContent";
+import styles from "../prompt-bar/styles.module.css";
 
 export function Settings() {
   const { theme, toggleTheme } = useTheme();
   const isBibLaTeX = useStore(bibtexModeStore);
+  const { uuid } = useParams();
+  const [folderOpen, setFolderOpen] = useState(false);
   const toggleBibTeXMode = () => {
     bibtexModeStore.set(!isBibLaTeX);
   };
+
+  const downloadLibrary = async () => {
+    if (!uuid) return;
+    try {
+      const project = await loadProject(uuid);
+      const blob = new Blob([project.bibtex], { type: "application/x-bibtex" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "library.bib";
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      window.alertToast(
+        error instanceof Error ? error.message : String(error),
+        "error",
+      );
+    }
+  };
+
   return (
     <>
       <Dropdown
@@ -95,12 +123,53 @@ export function Settings() {
               />
             </div>
           </DropdownMenuGroup>
+          {uuid ? (
+            <>
+              <DropdownSeperator />
+              <DropdownMenu.Item
+                className={dropdownStyles.DropdownItem}
+                onSelect={() => setFolderOpen(true)}
+              >
+                {"Project folder"}
+              </DropdownMenu.Item>
+              <DropdownMenu.Item
+                className={dropdownStyles.DropdownItem}
+                onSelect={() => void downloadLibrary()}
+              >
+                {"Download library"}
+              </DropdownMenu.Item>
+            </>
+          ) : null}
           <DropdownSeperator />
-          <DropdownMenu.Item onSelect={() => workspaceSetupRequested.set(true)}>
+          <DropdownMenu.Item
+            className={dropdownStyles.DropdownItem}
+            onSelect={() => workspaceSetupRequested.set(true)}
+          >
             {"Switch workspace"}
           </DropdownMenu.Item>
         </>
       </Dropdown>
+
+      <AnimatePresence>
+        {folderOpen ? (
+          <>
+            <motion.div
+              onClick={() => setFolderOpen(false)}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 0.8 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className={styles.Overlay}
+              aria-hidden={true}
+            />
+            <DialogContent
+              open
+              mode="export"
+              onClose={() => setFolderOpen(false)}
+            />
+          </>
+        ) : null}
+      </AnimatePresence>
     </>
   );
 }

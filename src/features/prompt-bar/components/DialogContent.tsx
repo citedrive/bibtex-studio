@@ -3,11 +3,13 @@ import Dialog from "./Dialog";
 import AddEntryManually from "../actions/AddEntryManually";
 import ExportProject from "../actions/ExportProject";
 import ImportBibFile from "../actions/ImportBibFile";
-import type { PromptBarMode } from "../types";
+import SearchCrossref from "../actions/SearchCrossref";
+
+export type AddReferenceMode = "manual" | "crossref" | "import" | "export";
 
 interface DialogContentProps {
   open: boolean;
-  mode: PromptBarMode | "import";
+  mode: AddReferenceMode;
   onClose: () => void;
 }
 
@@ -18,10 +20,16 @@ export default function DialogContent({ open, mode, onClose }: DialogContentProp
 
   const renderContent = () => {
     switch (mode) {
-      case "editor":
+      case "manual":
+        return (
+          <Dialog open={open} labelledby="addManually" describedby="">
+            <AddEntryManually onClose={onClose} />
+          </Dialog>
+        );
+      case "crossref":
         return (
           <Dialog open={open} labelledby="" describedby="">
-            <AddEntryManually onClose={onClose} />
+            <SearchCrossref onClose={onClose} />
           </Dialog>
         );
       case "import":
@@ -33,7 +41,7 @@ export default function DialogContent({ open, mode, onClose }: DialogContentProp
       case "export":
         return (
           <Dialog open={open} labelledby="" describedby="">
-            <ExportProject />
+            <ExportProject onClose={onClose} />
           </Dialog>
         );
       default:

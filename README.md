@@ -2,7 +2,7 @@
 
 Offline Tauri app for local BibTeX libraries. The dashboard and project screens follow CiteDrive BibTeX Studio in `citedrive/citedrive-monorepo` at commit `ccafcea03107aae3b0c9dd6fc3d5870d69f59863` (`app/src/views/Dashboard.tsx`, `app/src/views/App.tsx`).
 
-Accounts, collaboration, billing, share links, and online search are not part of this app.
+Accounts, collaboration, billing, and share links are not part of this app. References can be added from the project toolbar with **+ Add Reference**: Manual Entry, Search Crossref (title, author, or DOI), or Import BibTeX. Crossref search needs a network connection.
 
 ## Workspace
 

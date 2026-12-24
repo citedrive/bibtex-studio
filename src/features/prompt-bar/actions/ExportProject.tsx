@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { IconButton } from "../../../components/button/Button";
+import { Button, IconButton } from "../../../components/button/Button";
 import { Label } from "../../../components/formField/Label";
 import { Input } from "../../../components/formField/Input";
 import CopyIcon from "../../../assets/icons/CopyIcon";
@@ -7,7 +7,7 @@ import { useParams } from "react-router-dom";
 import { loadProject } from "../../../core/local/store";
 import { useEffect } from "react";
 
-export default function ExportProject() {
+export default function ExportProject({ onClose }: { onClose: () => void }) {
   const [copied, setCopied] = useState(false);
   const [path, setPath] = useState("");
   const { uuid } = useParams();
@@ -59,6 +59,10 @@ export default function ExportProject() {
             onClick={handleCopy}
           />
         </div>
+      </div>
+
+      <div className="flex justify-end" style={{ margin: 24 }}>
+        <Button label={"Close"} size="md" onClick={onClose} />
       </div>
     </>
   );

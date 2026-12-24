@@ -7,11 +7,9 @@ import { useRef, useState } from "react";
 import { Toolbar } from "../features/app/tool-bar/Toolbar";
 import ReferenceList from "../features/app/references/ReferenceList";
 import { BibtexEntryEditor } from "../features/bibtex-editor";
-import PromptBar from "../features/prompt-bar";
 import Keywords from "../features/app/keywords/Keywords";
 import { resetTags } from "../core/stores/tagStore";
 import { setEditorMode } from "../core/stores/editorModeStore";
-import SnapshotPanel from "../features/snapshots/SnapshotPanel";
 
 function Project() {
   const { title } = useParams();
@@ -67,7 +65,6 @@ function Project() {
         <div className="flex-1">
           <Groups />
         </div>
-        <SnapshotPanel />
       </aside>
       <main className="main-card">
         <div
@@ -95,6 +92,8 @@ function Project() {
             padding: "0 16px 16px 16px",
             borderBottom: "1px solid var(--clr-border)",
             boxShadow: isScrolled ? "var(--scroll-shadow)" : "none",
+            flexWrap: "wrap",
+            gap: "8px",
           }}
         >
           <Toolbar
@@ -116,7 +115,6 @@ function Project() {
               length={LENGTH}
               handleClick={handleClick}
             />
-            <PromptBar />
           </div>
           <BibtexEntryEditor
             bibtex="test"

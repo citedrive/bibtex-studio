@@ -169,7 +169,13 @@ export default function BibTeXFormEditor({
     if (!bibtexValue.trim()) {
       setEntryType('article');
       setCitationKey('');
-      setFields([]);
+      setIsCustomType(false);
+      setCustomEntryType('');
+      setFields(
+        [...getFieldsForEntryType('article').map((field) => field.name), 'keywords'].map((name) =>
+          createInitializedField(name),
+        ),
+      );
       isInitialized.current = true;
       return;
     }
