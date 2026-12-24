@@ -4,6 +4,7 @@ import styles from "./groups.module.css";
 import { useStore } from "@nanostores/react";
 import { useMutation } from "../../core/local/client";
 import { selectedStore, resetIds } from "../../core/stores/selectedIdsStore";
+import { clearDraggedIds, readDraggedIds } from "../../core/stores/dragIdsStore";
 import { AddToListMutation } from "../../core/graphql/mutations";
 import { IconButton } from "../../components/button/Button";
 import DeleteListItemDialog from "./lists-settings/DeleteListItemDialog";
@@ -34,14 +35,21 @@ const GroupItem: React.FC<GroupItemProps> = ({
 
   const handleDrop = async (e: React.DragEvent) => {
     e.preventDefault();
+    e.stopPropagation();
     setIsDragOver(false);
 
     if (!listId) return;
 
+    const draggedIds = readDraggedIds(e.dataTransfer);
+    const refIds = draggedIds.length > 0 ? draggedIds : selectedState.ids;
+    if (refIds.length === 0) return;
+
     const result = await addToList(
-      { listId, refIds: selectedState.ids },
+      { listId, refIds },
       { additionalTypenames: ["List", "Reference", "Project"] }
     );
+
+    clearDraggedIds();
 
     if (result.error) {
       // Convert error to string to prevent React rendering errors
@@ -50,7 +58,7 @@ const GroupItem: React.FC<GroupItemProps> = ({
     } else {
       // Ensure groupName is always a valid non-empty string
       const groupName = (listName && String(listName).trim()) || "Groups";
-      const count = selectedState.ids.length;
+      const count = refIds.length;
       const message = `${count} ${count === 1 ? "item" : "items"} added to '${groupName}'`;
       window.alertToast(message, "success");
       resetIds();
@@ -59,10 +67,15 @@ const GroupItem: React.FC<GroupItemProps> = ({
 
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
+    e.dataTransfer.dropEffect = "copy";
     setIsDragOver(true);
   };
 
-  const handleDragLeave = () => setIsDragOver(false);
+  const handleDragLeave = (e: React.DragEvent) => {
+    if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+      setIsDragOver(false);
+    }
+  };
   return (
     <>
       {isRenaming ? (
@@ -75,6 +88,9 @@ const GroupItem: React.FC<GroupItemProps> = ({
         <li
           key={group.id ?? "all"}
           className={styles.GroupItem}
+          onDrop={handleDrop}
+          onDragOver={handleDragOver}
+          onDragLeave={handleDragLeave}
           style={{
             position: "relative",
             backgroundColor:
@@ -106,9 +122,6 @@ const GroupItem: React.FC<GroupItemProps> = ({
               setActiveGroupId(group.id);
               setListState(group.id, group.name);
             }}
-            onDrop={handleDrop}
-            onDragOver={handleDragOver}
-            onDragLeave={handleDragLeave}
             onMouseEnter={() => setHoveredGroupId(group.id)}
             onMouseLeave={(e) => {
               if (!e.currentTarget.contains(e.relatedTarget as Node)) {

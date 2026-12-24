@@ -1,7 +1,15 @@
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::time::UNIX_EPOCH;
 
+use serde::Serialize;
 use tauri::Manager;
+
+#[derive(Serialize)]
+struct FileStat {
+    modified_ms: u64,
+    size: u64,
+}
 
 fn path_buf(path: &str) -> PathBuf {
     PathBuf::from(path)
@@ -27,6 +35,21 @@ fn join_path(parts: Vec<String>) -> Result<String, String> {
 #[tauri::command]
 fn path_exists(path: String) -> bool {
     Path::new(&path).exists()
+}
+
+#[tauri::command]
+fn path_stat(path: String) -> Result<FileStat, String> {
+    let metadata = fs::metadata(path_buf(&path)).map_err(|error| error.to_string())?;
+    let modified_ms = metadata
+        .modified()
+        .map_err(|error| error.to_string())?
+        .duration_since(UNIX_EPOCH)
+        .map_err(|error| error.to_string())?
+        .as_millis() as u64;
+    Ok(FileStat {
+        modified_ms,
+        size: metadata.len(),
+    })
 }
 
 #[tauri::command]
@@ -95,6 +118,7 @@ pub fn run() {
             app_data_dir,
             join_path,
             path_exists,
+            path_stat,
             create_dir,
             read_text,
             write_text,

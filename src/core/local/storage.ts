@@ -60,6 +60,33 @@ export async function joinPath(...parts: string[]): Promise<string> {
     .join("/");
 }
 
+export type FileStat = {
+  modifiedMs: number;
+  size: number;
+};
+
+function browserStamp(contents: string): FileStat {
+  let hash = 2166136261;
+  for (let index = 0; index < contents.length; index += 1) {
+    hash ^= contents.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return { modifiedMs: hash >>> 0, size: contents.length };
+}
+
+export async function statFile(path: string): Promise<FileStat | null> {
+  if (isTauri()) {
+    try {
+      const stat = await invoke<{ modified_ms: number; size: number }>("path_stat", { path });
+      return { modifiedMs: stat.modified_ms, size: stat.size };
+    } catch {
+      return null;
+    }
+  }
+  const value = localStorage.getItem(browserKey(path));
+  return value === null ? null : browserStamp(value);
+}
+
 export async function exists(path: string): Promise<boolean> {
   if (isTauri()) {
     return invoke<boolean>("path_exists", { path });

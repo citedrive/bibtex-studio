@@ -11,7 +11,9 @@ import {
   readDir,
   readText,
   removeDir,
+  statFile,
   writeText,
+  type FileStat,
 } from "./storage";
 import type {
   LibraryIndex,
@@ -29,6 +31,65 @@ export const workspaceRevision = atom(0);
 export const workspaceSetupRequested = atom(false);
 
 let currentWorkspace: LoadedWorkspace | null = null;
+
+type ProjectStamp = {
+  json: FileStat;
+  bib: FileStat | null;
+};
+
+type CachedProject = {
+  project: LoadedProject;
+  stamp: ProjectStamp;
+};
+
+const projectCache = new Map<string, CachedProject>();
+const projectPathByIdCache = new Map<string, string>();
+const projectLoads = new Map<string, Promise<LoadedProject>>();
+
+function stampsEqual(left: ProjectStamp, right: ProjectStamp): boolean {
+  const bibEqual =
+    left.bib === null && right.bib === null
+      ? true
+      : Boolean(
+          left.bib &&
+            right.bib &&
+            left.bib.modifiedMs === right.bib.modifiedMs &&
+            left.bib.size === right.bib.size,
+        );
+  return (
+    left.json.modifiedMs === right.json.modifiedMs &&
+    left.json.size === right.json.size &&
+    bibEqual
+  );
+}
+
+async function readProjectStamp(path: string): Promise<ProjectStamp | null> {
+  const json = await statFile(await joinPath(path, "project.json"));
+  if (!json) return null;
+  const bib = await statFile(await joinPath(path, "library.bib"));
+  return { json, bib };
+}
+
+function rememberCachedProject(project: LoadedProject, stamp: ProjectStamp) {
+  projectCache.set(project.path, { project, stamp });
+  projectPathByIdCache.set(project.meta.id, project.path);
+}
+
+function forgetCachedProject(path: string, id?: string) {
+  const cached = projectCache.get(path);
+  projectCache.delete(path);
+  projectLoads.delete(path);
+  const projectId = id ?? cached?.project.meta.id;
+  if (projectId && projectPathByIdCache.get(projectId) === path) {
+    projectPathByIdCache.delete(projectId);
+  }
+}
+
+function clearProjectCache() {
+  projectCache.clear();
+  projectPathByIdCache.clear();
+  projectLoads.clear();
+}
 
 function bump() {
   libraryRevision.set(libraryRevision.get() + 1);
@@ -115,6 +176,9 @@ export async function readWorkspace(path: string): Promise<LoadedWorkspace> {
 }
 
 async function persistWorkspace(workspace: LoadedWorkspace): Promise<LoadedWorkspace> {
+  if (currentWorkspace?.path !== workspace.path) {
+    clearProjectCache();
+  }
   currentWorkspace = workspace;
   await writeWorkspacePointer(workspace.path);
   workspaceSetupRequested.set(false);
@@ -126,14 +190,19 @@ export async function loadConfiguredWorkspace(): Promise<LoadedWorkspace | null>
   const path = await readWorkspacePointer();
   if (!path) {
     currentWorkspace = null;
+    clearProjectCache();
     return null;
   }
   try {
     const workspace = await readWorkspace(path);
+    if (currentWorkspace?.path !== workspace.path) {
+      clearProjectCache();
+    }
     currentWorkspace = workspace;
     return workspace;
   } catch {
     currentWorkspace = null;
+    clearProjectCache();
     return null;
   }
 }
@@ -263,15 +332,26 @@ async function writeProject(project: LoadedProject): Promise<LoadedProject> {
       created: reference.created,
     })),
   };
-  await writeText(await joinPath(project.path, "project.json"), `${JSON.stringify(meta, null, 2)}\n`);
-  await writeText(await joinPath(project.path, "library.bib"), bibtex);
+  try {
+    await writeText(await joinPath(project.path, "project.json"), `${JSON.stringify(meta, null, 2)}\n`);
+    await writeText(await joinPath(project.path, "library.bib"), bibtex);
+  } catch (error) {
+    forgetCachedProject(project.path, project.meta.id);
+    throw error;
+  }
   const loaded = { ...project, meta, bibtex };
+  const stamp = await readProjectStamp(project.path);
+  if (stamp) {
+    rememberCachedProject(loaded, stamp);
+  } else {
+    forgetCachedProject(project.path, project.meta.id);
+  }
   await rememberProject(loaded);
   bump();
   return loaded;
 }
 
-export async function loadProjectFromPath(path: string): Promise<LoadedProject> {
+async function readProjectFromDisk(path: string): Promise<LoadedProject> {
   const jsonPath = await joinPath(path, "project.json");
   const bibPath = await joinPath(path, "library.bib");
   if (!(await exists(jsonPath))) {
@@ -284,17 +364,56 @@ export async function loadProjectFromPath(path: string): Promise<LoadedProject> 
   if (references.length !== meta.references.length) {
     return writeProject(loaded);
   }
+  const stamp = await readProjectStamp(path);
+  if (stamp) rememberCachedProject(loaded, stamp);
   await rememberProject(loaded);
   return loaded;
 }
 
-async function projectPathById(id: string): Promise<string> {
-  const projects = await listProjects();
-  const project = projects.find((entry) => entry.meta.id === id);
-  if (!project) {
-    throw new Error("Project is not in the current workspace.");
+export async function loadProjectFromPath(path: string): Promise<LoadedProject> {
+  const pending = projectLoads.get(path);
+  if (pending) return pending;
+
+  const load = (async () => {
+    const cached = projectCache.get(path);
+    if (cached) {
+      const stamp = await readProjectStamp(path);
+      if (stamp && stampsEqual(cached.stamp, stamp)) {
+        return cached.project;
+      }
+      forgetCachedProject(path, cached.project.meta.id);
+    }
+    return readProjectFromDisk(path);
+  })();
+
+  projectLoads.set(path, load);
+  try {
+    return await load;
+  } finally {
+    projectLoads.delete(path);
   }
-  return project.path;
+}
+
+async function projectPathById(id: string): Promise<string> {
+  const cachedPath = projectPathByIdCache.get(id);
+  if (cachedPath) return cachedPath;
+
+  const workspace = await requireWorkspace();
+  const names = await readDir(workspace.path);
+  for (const name of names) {
+    if (name.startsWith(".") || name === "workspace.json") continue;
+    const path = await joinPath(workspace.path, name);
+    const jsonPath = await joinPath(path, "project.json");
+    if (!(await exists(jsonPath))) continue;
+    try {
+      const meta = JSON.parse(await readText(jsonPath)) as ProjectFile;
+      projectPathByIdCache.set(meta.id, path);
+      if (meta.id === id) return path;
+    } catch {
+      // Skip folders that are not readable projects.
+    }
+  }
+  throw new Error("Project is not in the current workspace.");
 }
 
 export async function loadProject(id: string): Promise<LoadedProject> {
@@ -371,6 +490,7 @@ export async function cloneProject(id: string, name: string): Promise<LoadedProj
 export async function deleteProject(id: string): Promise<void> {
   const path = await projectPathById(id);
   await removeDir(path);
+  forgetCachedProject(path, id);
   await forgetProject(id);
   bump();
 }
