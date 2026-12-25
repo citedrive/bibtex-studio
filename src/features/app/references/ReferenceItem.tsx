@@ -42,29 +42,29 @@ const ReferenceItem: React.FC<ReferenceItemProps> = ({
 
   // Helper function for search highlighting
   const highlightSearch = (text: string) => {
+    const value = text ?? "";
+    if (!search) return value;
+    const escaped = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const regex = new RegExp(`(${escaped})`, "gi");
+    const parts = value.split(regex);
     const searchLower = search.toLowerCase();
-    if (search) {
-      const regex = new RegExp(`(${searchLower})`, "gi");
-      const parts = text.split(regex);
 
-      return (
-        <>
-          {parts.map((part, index) =>
-            part.toLowerCase() === searchLower ? (
-              <span
-                key={index}
-                style={{ backgroundColor: "yellow", color: "black" }}
-              >
-                {part}
-              </span>
-            ) : (
-              part
-            )
-          )}
-        </>
-      );
-    }
-    return text;
+    return (
+      <>
+        {parts.map((part, index) =>
+          part.toLowerCase() === searchLower ? (
+            <span
+              key={index}
+              style={{ backgroundColor: "yellow", color: "black" }}
+            >
+              {part}
+            </span>
+          ) : (
+            part
+          )
+        )}
+      </>
+    );
   };
 
   const handleCheckboxClick = (event: React.ChangeEvent<HTMLInputElement>) => {

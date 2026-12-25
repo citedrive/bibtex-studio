@@ -136,7 +136,7 @@ const ReferenceList: React.FC<ReferenceListProps> = ({
             marginBottom: "140px",
           }}
         >
-          <p>{"No entries yet."}</p>
+          <p>{search ? "No search results." : "No entries yet."}</p>
           <div className="absolute"></div>
         </div>
       </div>

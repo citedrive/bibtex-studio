@@ -1,21 +1,47 @@
 import { Cross1Icon } from "@radix-ui/react-icons";
 import { $searchInput } from "../../../core/stores/searchStore";
 import { useStore } from "@nanostores/react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import styles from "./search.module.css";
 import { IconButton } from "../../../components/button/Button";
+
+const SEARCH_OFFSET_MS = 250;
+
 export default function Search() {
   const currentSearch = useStore($searchInput);
   const [currentSearchState, setCurrentSearchState] = useState(currentSearch);
+  const offsetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const applySearch = (value: string) => {
+    if (offsetTimer.current) {
+      clearTimeout(offsetTimer.current);
+      offsetTimer.current = null;
+    }
+    $searchInput.set(value);
+  };
+
+  useEffect(() => {
+    offsetTimer.current = setTimeout(() => {
+      $searchInput.set(currentSearchState);
+      offsetTimer.current = null;
+    }, SEARCH_OFFSET_MS);
+
+    return () => {
+      if (offsetTimer.current) {
+        clearTimeout(offsetTimer.current);
+        offsetTimer.current = null;
+      }
+    };
+  }, [currentSearchState]);
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    $searchInput.set(currentSearchState);
+    applySearch(currentSearchState);
   };
-  
+
   const handleClear = () => {
     setCurrentSearchState("");
-    $searchInput.set("");
+    applySearch("");
   };
 
   return (
@@ -34,11 +60,11 @@ export default function Search() {
         <IconButton
           label={"Clear search"}
           size="md"
-          type="button" 
+          type="button"
           style={{
             order: 2,
             visibility: currentSearchState ? "visible" : "hidden",
-            border: "none"
+            border: "none",
           }}
           icon={<Cross1Icon />}
           onClick={handleClear}
