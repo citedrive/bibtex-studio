@@ -233,7 +233,9 @@ const ReferenceItem: React.FC<ReferenceItemProps> = ({
                       .split(/[,;]+/)
                       .map((k) => k.trim())
                   : []
-                ).map((keyword) => (
+                )
+                  .filter((keyword) => keyword.length > 0)
+                  .map((keyword) => (
                   <Keyword
                     key={keyword.toLowerCase()}
                     id={keyword.toLowerCase()}
