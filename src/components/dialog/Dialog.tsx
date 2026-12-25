@@ -13,6 +13,8 @@ type DialogCompositionProps = {
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   onOpenAutoFocus?: (e: Event) => void;
+  onInteractOutside?: Dialog.DialogContentProps["onInteractOutside"];
+  overflowVisible?: boolean;
 };
 
 const DialogComposition = ({
@@ -25,6 +27,8 @@ const DialogComposition = ({
   open,
   onOpenChange,
   onOpenAutoFocus,
+  onInteractOutside,
+  overflowVisible,
 }: DialogCompositionProps) => {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -35,11 +39,12 @@ const DialogComposition = ({
         <Dialog.Overlay className={styles.Overlay} />
         <Dialog.Content
           style={{ width: width, height: height }}
-          className={styles.DialogWrapper}
+          className={`${styles.DialogWrapper}${overflowVisible ? ` ${styles.DialogWrapperVisible}` : ""}`}
           onClick={(e) => {
             e.stopPropagation();
           }}
           onOpenAutoFocus={onOpenAutoFocus}
+          onInteractOutside={onInteractOutside}
         >
           <header className={styles.DialogHeader}>
             <Dialog.Title className="fs-12 fw-500">{title}</Dialog.Title>

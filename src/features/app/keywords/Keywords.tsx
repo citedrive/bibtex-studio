@@ -1,3 +1,4 @@
+import { useState } from "react";
 import Select, {
   components,
   GroupBase,
@@ -10,6 +11,7 @@ import Select, {
   OptionProps,
   SingleValueProps,
 } from "react-select";
+import { MixerHorizontalIcon } from "@radix-ui/react-icons";
 import "./select.css";
 import CrossIcon from "../../../assets/icons/CrossIcon";
 import DownArrowLarge from "../../../assets/icons/DownArrowLarge";
@@ -19,7 +21,10 @@ import { toggleTag, tagStore, resetTags } from "../../../core/stores/tagStore";
 import { setEntryType, entryTypeStore, resetEntryType } from "../../../core/stores/entryTypeStore";
 import { useStore } from "@nanostores/react";
 import { useParams } from "react-router-dom";
+import { Button, IconButton } from "../../../components/button/Button";
+import DialogComposition from "../../../components/dialog/Dialog";
 import styles from "./select.module.css";
+
 interface TagOption {
   value: string;
   label: string;
@@ -42,6 +47,7 @@ const handleTagChange = (
       if (actionMeta.removedValue) toggleTag(actionMeta.removedValue.label);
       break;
     case "clear":
+      resetTags();
       break;
   }
 };
@@ -60,7 +66,6 @@ const handleEntryTypeChange = (
   }
 };
 
-// Custom components
 const ClearIndicator = <
   Option,
   IsMulti extends boolean,
@@ -68,20 +73,7 @@ const ClearIndicator = <
 >(
   props: ClearIndicatorProps<Option, IsMulti, Group>
 ) => (
-  <components.ClearIndicator
-    {...props}
-    innerProps={{
-      ...props.innerProps,
-      onClick: (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
-        e.stopPropagation(); 
-        resetTags(); 
-        resetEntryType();
-        if (props.innerProps.onClick) {
-          props.innerProps.onClick(e); 
-        }
-      },
-    }}
-  >
+  <components.ClearIndicator {...props}>
     <CrossIcon />
   </components.ClearIndicator>
 );
@@ -104,7 +96,7 @@ const MultiValueRemove = <Option, IsMulti extends boolean>(
 
 const EntryTypeOption = (props: OptionProps<EntryTypeOption, false>) => (
   <components.Option {...props}>
-    <span style={{ color: 'var(--editor-entry-type)', fontWeight: '500' }}>
+    <span style={{ color: "var(--editor-entry-type)", fontWeight: "500" }}>
       {props.data.label}
     </span>
   </components.Option>
@@ -112,16 +104,18 @@ const EntryTypeOption = (props: OptionProps<EntryTypeOption, false>) => (
 
 const EntryTypeSingleValue = (props: SingleValueProps<EntryTypeOption, false>) => (
   <components.SingleValue {...props}>
-    <span style={{ 
-      color: 'var(--editor-entry-type)', 
-      fontWeight: '500',
-      padding: '0 8px',
-      borderRadius: 'var(--br-sm)',
-      backgroundColor: 'var(--clr-background-light)',
-      border: '1px solid var(--editor-entry-type)',
-      display: 'inline-block',
-      fontSize: 'var(--12px)'
-    }}>
+    <span
+      style={{
+        color: "var(--editor-entry-type)",
+        fontWeight: "500",
+        padding: "0 8px",
+        borderRadius: "var(--br-sm)",
+        backgroundColor: "var(--clr-background-light)",
+        border: "1px solid var(--editor-entry-type)",
+        display: "inline-block",
+        fontSize: "var(--12px)",
+      }}
+    >
       {props.data.label}
     </span>
   </components.SingleValue>
@@ -131,7 +125,8 @@ export default function Keywords() {
   const activeTags = useStore(tagStore);
   const activeEntryType = useStore(entryTypeStore);
   const { uuid } = useParams<{ uuid: string }>();
-  
+  const [open, setOpen] = useState(false);
+
   const { data, fetching, error } = useLocalData(
     async () => {
       const project = await loadProject(uuid || "");
@@ -149,8 +144,6 @@ export default function Keywords() {
     [uuid],
     !uuid,
   );
-
-  if (error) return <p>{"Error loading tags"}</p>;
 
   const tagOptions: TagOption[] =
     data?.tags.map((tag) => ({
@@ -175,41 +168,105 @@ export default function Keywords() {
     ? entryTypeOptions.find((opt) => opt.value === activeEntryType) || null
     : null;
 
+  const filterCount = (activeEntryType ? 1 : 0) + (activeTags?.length ?? 0);
+
+  const clearFilters = () => {
+    resetTags();
+    resetEntryType();
+  };
+
   return (
-    <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-start', flexWrap: 'wrap', minWidth: 0, width: '100%' }}>
-      {/* Entry Types Select */}
-      {entryTypeOptions.length > 0 && (
-        <div style={{ minWidth: '150px', flex: '1 1 150px' }}>
-          <Select<EntryTypeOption, false>
-            unstyled
-            value={entryTypeValue}
-            className={styles["react-select-container"]}
-            classNamePrefix="react-select"
-            placeholder={fetching ? "Loading Entry Types..." : "Filter by entry type"}
-            noOptionsMessage={() => "No entry types available"}
-            isClearable
-            onChange={handleEntryTypeChange}
-            options={entryTypeOptions}
-            components={{ ClearIndicator, DropdownIndicator, Option: EntryTypeOption, SingleValue: EntryTypeSingleValue }}
-          />
-        </div>
-      )}
-      
-      {/* Keywords Select */}
-      <div style={{ flex: '1 1 160px', minWidth: 0 }}>
-        <Select<TagOption, true>
-          unstyled
-          value={tagValue}
-          className={styles["react-select-container"]}
-          classNamePrefix="react-select"
-          placeholder={fetching ? "Loading Keywords..." : "Filter by keywords"}
-          noOptionsMessage={() => "No options"}
-          isMulti
-          onChange={handleTagChange}
-          options={tagOptions}
-          components={{ ClearIndicator, DropdownIndicator, MultiValueRemove }}
+    <>
+      <span className={styles.filterTrigger}>
+        <IconButton
+          label={filterCount ? `Filters, ${filterCount} active` : "Open filters"}
+          size="md"
+          hashpopup="dialog"
+          expanded={open}
+          icon={<MixerHorizontalIcon />}
+          onClick={() => setOpen(true)}
+          style={
+            filterCount
+              ? {
+                  backgroundColor: "var(--clr-primary-hover-light)",
+                  color: "var(--clr-hover-text)",
+                  borderColor: "var(--clr-primary-hover)",
+                }
+              : undefined
+          }
         />
-      </div>
-    </div>
+        {filterCount ? (
+          <span className={styles.filterCount} aria-hidden="true">
+            {filterCount}
+          </span>
+        ) : null}
+      </span>
+
+      <DialogComposition
+        title="Filters"
+        open={open}
+        onOpenChange={setOpen}
+        width="420px"
+        overflowVisible
+      >
+        <div className={styles.filterModal}>
+          {error ? <p>{"Error loading tags"}</p> : null}
+
+          {entryTypeOptions.length > 0 ? (
+            <div className={styles.filterField}>
+              <span>{"Entry type"}</span>
+              <Select<EntryTypeOption, false>
+                unstyled
+                value={entryTypeValue}
+                className={styles["react-select-container"]}
+                classNamePrefix="react-select"
+                placeholder={fetching ? "Loading Entry Types..." : "Filter by entry type"}
+                noOptionsMessage={() => "No entry types available"}
+                isClearable
+                onChange={handleEntryTypeChange}
+                options={entryTypeOptions}
+                components={{
+                  ClearIndicator,
+                  DropdownIndicator,
+                  Option: EntryTypeOption,
+                  SingleValue: EntryTypeSingleValue,
+                }}
+              />
+            </div>
+          ) : null}
+
+          <div className={styles.filterField}>
+            <span>{"Keywords"}</span>
+            <Select<TagOption, true>
+              unstyled
+              value={tagValue}
+              className={styles["react-select-container"]}
+              classNamePrefix="react-select"
+              placeholder={fetching ? "Loading Keywords..." : "Filter by keywords"}
+              noOptionsMessage={() => "No options"}
+              isMulti
+              onChange={handleTagChange}
+              options={tagOptions}
+              components={{ ClearIndicator, DropdownIndicator, MultiValueRemove }}
+            />
+          </div>
+
+          <div className={styles.filterActions}>
+            <Button
+              label={"Clear filters"}
+              size="md"
+              onClick={clearFilters}
+              disabled={!filterCount}
+            />
+            <Button
+              label={"Done"}
+              size="md"
+              primary
+              onClick={() => setOpen(false)}
+            />
+          </div>
+        </div>
+      </DialogComposition>
+    </>
   );
 }

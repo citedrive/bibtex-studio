@@ -60,10 +60,12 @@
     top: 100%;
     position: absolute;
     width: 100%;
-    z-index: 1;
+    z-index: 2;
     box-sizing: border-box;
     left: 0;
+    border: 1px solid var(--clr-border);
     border-radius: var(--br-md);
+    box-shadow: var(--shadow);
   }
 
   & .react-select__menu-list {
@@ -102,4 +104,48 @@
     display: grid !important;
     place-items: center;
   }
+}
+
+.filterTrigger {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.filterCount {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background-color: var(--clr-primary-background);
+  color: var(--clr-primary-text-base);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 16px;
+  text-align: center;
+}
+
+.filterModal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-16);
+  padding: 16px;
+}
+
+.filterField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8);
+  font-size: var(--12px);
+  font-weight: 500;
+  color: var(--clr-text-base);
+}
+
+.filterActions {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--spacing-8);
 }

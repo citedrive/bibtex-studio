@@ -58,6 +58,11 @@
   -webkit-overflow-scrolling: touch;
 }
 
+.DialogWrapperVisible,
+.DialogWrapperVisible .DialogInner {
+  overflow: visible;
+}
+
 @keyframes overlayAnimation {
   from {
     opacity: 0;

@@ -64,6 +64,10 @@
   }
 }
 
+.react-select__menu-portal {
+  z-index: 60;
+}
+
 .react-select__menu {
   margin-top: 8px;
   background-color: var(--clr-background-light);
@@ -74,7 +78,9 @@
   z-index: 1;
   box-sizing: border-box;
   left: 0;
+  border: 1px solid var(--clr-border);
   border-radius: var(--br-md);
+  box-shadow: var(--shadow);
 }
 
 .react-select__menu-list {

@@ -109,11 +109,6 @@
   min-width: 0;
 }
 
-.project-keywords {
-  flex: 1 1 240px;
-  min-width: 0;
-}
-
 .project-header-actions {
   display: flex;
   align-items: center;
@@ -173,9 +168,8 @@
     --sidebar-width: 260px;
   }
 
-  .project-search,
-  .project-keywords {
-    flex: 1 1 100%;
+  .project-search {
+    flex: 1 1 160px;
   }
 
   .sidebar-header {

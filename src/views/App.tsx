@@ -88,9 +88,7 @@ function Project() {
             <div className="project-search">
               <Search />
             </div>
-            <div className="project-keywords">
-              <Keywords />
-            </div>
+            <Keywords />
           </div>
           <div className="project-header-actions">
             <AddReferenceMenu />
