@@ -105,17 +105,8 @@ const ReferenceItem: React.FC<ReferenceItemProps> = ({
             checked={selectedState.ids.includes(refData.id)}
             labelVisible={false}
           />
-          <div
-            data-name="cell"
-            className="self-stretch flex items-center"
-            style={{
-              flex: "1 0 150px",
-              paddingLeft: 8,
-              paddingRight: 8,
-              borderRight: "1px solid var(--clr-border)",
-            }}
-          >
-            <div className="flex items center">
+          <div data-name="cell" className={styles.EntryTitle}>
+            <div className={styles.EntryTitleInner}>
               <div
                 className={`${styles.TypeTag} mono fs-12`}
                 style={{
@@ -136,25 +127,18 @@ const ReferenceItem: React.FC<ReferenceItemProps> = ({
               >
                 @{refData.entryType}
               </div>
-              <span className="entry-title--sm line-clamp-1">
+              <span className={`entry-title--sm line-clamp-1 ${styles.EntryTitleText}`}>
                 {highlightSearch(refData.json.title || "")}
               </span>
             </div>
           </div>
 
-          <div
-            data-name="cell"
-            className="self-stretch flex items-center"
-            style={{
-              flex: "0 1 150px",
-              padding: "0 8px",
-              borderRight: "1px solid var(--clr-border)",
-            }}
-          >
+          <div data-name="cell" className={styles.EntryAuthor}>
             <div
               className="flex items-center"
               style={{
                 gap: "var(--spacing-8)",
+                minWidth: 0,
               }}
             >
               <span
@@ -182,16 +166,7 @@ const ReferenceItem: React.FC<ReferenceItemProps> = ({
               ) : null}
             </div>
           </div>
-          <div
-            data-name="cell"
-            className="self-stretch flex items-center"
-            style={{
-              flexShrink: 1,
-              padding: "0 8px",
-              minWidth: 75,
-            }}
-          >
-            {}
+          <div data-name="cell" className={styles.EntryYear}>
             <span className="fs-12">{highlightSearch(formatBiblatexYear(refData.json.year, refData.json.date))}</span>
           </div>
         </>

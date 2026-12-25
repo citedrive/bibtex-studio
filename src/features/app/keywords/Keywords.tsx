@@ -176,10 +176,10 @@ export default function Keywords() {
     : null;
 
   return (
-    <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-start' }}>
+    <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-start', flexWrap: 'wrap', minWidth: 0, width: '100%' }}>
       {/* Entry Types Select */}
       {entryTypeOptions.length > 0 && (
-        <div style={{ minWidth: '150px' }}>
+        <div style={{ minWidth: '150px', flex: '1 1 150px' }}>
           <Select<EntryTypeOption, false>
             unstyled
             value={entryTypeValue}
@@ -196,7 +196,7 @@ export default function Keywords() {
       )}
       
       {/* Keywords Select */}
-      <div style={{ flex: 1 }}>
+      <div style={{ flex: '1 1 160px', minWidth: 0 }}>
         <Select<TagOption, true>
           unstyled
           value={tagValue}

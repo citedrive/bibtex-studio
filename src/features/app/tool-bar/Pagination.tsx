@@ -22,7 +22,7 @@ const Pagination: React.FC = () => {
       }}
     >
       {/* Item count display */}
-      <span>
+      <span style={{ whiteSpace: "nowrap" }}>
         {start}–{end} of {totalItems.toLocaleString()}
       </span>
       

@@ -10,6 +10,7 @@ import { Button, IconButton } from "../../components/button/Button";
 import { resetListState } from "../../core/stores/listStore";
 import Spinner from "../../components/spinner/Spinner";
 import PlusFolderIcon from "../../assets/icons/PlusFolderIcon";
+import styles from "./groups.module.css";
 const GroupAccordion: React.FC = () => {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [activeGroupId, setActiveGroupId] = useState<string | null>(null);
@@ -90,10 +91,7 @@ const GroupAccordion: React.FC = () => {
       </div>
 
       <div>
-        <header
-          className="flex items-center justify-between"
-          style={{ padding: "16px 16px 8px 16px" }}
-        >
+        <header className={styles.GroupsHeader}>
           <h3 id="groups" className="flex items-center gap-4">
             <svg
               xmlns="http://www.w3.org/2000/svg"

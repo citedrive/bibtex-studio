@@ -101,4 +101,70 @@
   background-color: var(--clr-background-light);
   color: var(--clr-text-base);
   border: 1px solid var(--clr-border);
+  flex-shrink: 0;
+}
+
+.EntryTitle {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  flex: 1 1 0;
+  min-width: 0;
+  padding-left: 8px;
+  padding-right: 8px;
+  border-right: 1px solid var(--clr-border);
+}
+
+.EntryTitleInner {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  width: 100%;
+}
+
+.EntryTitleText {
+  min-width: 0;
+}
+
+.EntryAuthor {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  flex: 0 1 150px;
+  min-width: 0;
+  padding: 0 8px;
+  border-right: 1px solid var(--clr-border);
+}
+
+.EntryYear {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 0 8px;
+  min-width: 64px;
+}
+
+@container reflist (max-width: 620px) {
+  .EntryAuthor {
+    display: none;
+  }
+
+  .EntryTitle {
+    border-right: none;
+  }
+}
+
+@container reflist (max-width: 420px) {
+  .EntryTitleInner {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 8px 0;
+  }
+
+  .EntryTitleText {
+    flex: 1 1 100%;
+    white-space: normal;
+  }
 }

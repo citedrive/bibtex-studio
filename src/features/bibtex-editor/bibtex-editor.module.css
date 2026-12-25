@@ -55,8 +55,16 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
   padding: 8px 16px;
   background-color: var(--clr-background-medium);
+}
+
+.commandButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-4);
 }
 
 /* Fullscreen Overlay */
@@ -119,13 +127,20 @@
   font-family: "Monaco", "Menlo", "Ubuntu Mono", monospace;
 }
 
-/* Responsive Design */
-@media (max-width: 768px) {
+/* Overlay the editor when the list beside it would be too narrow. */
+@container references (max-width: 900px) {
   .sidebarEditor {
-    flex: 0 0 100%;
+    position: absolute;
+    inset: 0;
+    flex: none;
+    width: 100%;
     max-width: 100%;
+    z-index: var(--z-index-dropdown);
+    border-top-left-radius: 0;
   }
+}
 
+@media (max-width: 768px) {
   .fullscreenEditor {
     width: 90vw;
     height: 90vh;

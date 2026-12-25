@@ -22,7 +22,7 @@ export const Toolbar = ({
   const { selectedIdsCount, allIdsCount } = useStore(selectedStore);
   return (
     <>
-      <div className="flex items-center" style={{ gap: "var(--spacing-8)" }}>
+      <div className="toolbar-actions">
         <Checkbox
           id="Select all"
           labelVisible
@@ -49,13 +49,7 @@ export const Toolbar = ({
         <DeleteItems disabled={selectedIdsCount === 0} />
       </div>
 
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: "var(--spacing-16)",
-        }}
-      >
+      <div className="toolbar-meta">
         <Pagination />
         <Sort />
         <ViewToggle view={isViewExtended} setView={setIsViewExtended} />

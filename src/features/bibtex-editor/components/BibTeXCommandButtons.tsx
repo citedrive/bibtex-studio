@@ -2,6 +2,7 @@ import React from "react";
 import { Button } from "../../../components/button/Button";
 import { formatBibTeX, escapeBibTeX, generateKeys } from "../utils/bibtexProcessing";
 import type { BibTeXCommandButtonsProps } from "../types";
+import styles from "../bibtex-editor.module.css";
 
 const BibTeXCommandButtons: React.FC<BibTeXCommandButtonsProps> = ({
   value,
@@ -41,7 +42,7 @@ const BibTeXCommandButtons: React.FC<BibTeXCommandButtonsProps> = ({
     );
 
   return (
-    <div className="flex gap-4">
+    <div className={styles.commandButtons}>
       <Button label={"Format"} size="sm" onClick={onFormat} />
       <Button label={"Escape special characters"} size="sm" onClick={onEscape} />
       <Button label={"Overwrite Citekey"} size="sm" onClick={onOverwrite} />

@@ -43,21 +43,20 @@ export default function WorkspaceSetup({ onReady }: WorkspaceSetupProps) {
   };
 
   return (
-    <div id="workspace-setup" className="flex h-vh bg-page">
-      <aside
-        className="flex flex-col"
-        style={{ flex: "0 1 var(--sidebar-width)", paddingBottom: 32 }}
-      >
-        <div style={{ padding: "24px 20px" }}>
-          <div className="flex items-center gap-8">
-            <span style={{ width: 32, height: 32 }}>
+    <div id="workspace-setup" className="app-shell bg-page">
+      <aside className="app-sidebar" style={{ paddingBottom: 32 }}>
+        <div className="sidebar-header">
+          <div className="sidebar-brand">
+            <span style={{ width: 32, height: 32, flexShrink: 0 }}>
               <CiteDriveLogoWithoutBorder />
             </span>
-            <Logotype />
+            <span className="sidebar-logotype">
+              <Logotype />
+            </span>
           </div>
         </div>
         <div
-          className="flex-1 flex flex-col justify-end gap-16"
+          className="sidebar-body flex-1 flex flex-col justify-end gap-16"
           style={{ padding: "0 24px" }}
         >
           <div>

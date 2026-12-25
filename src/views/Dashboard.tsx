@@ -6,11 +6,14 @@ import { Settings } from "../features/settings/Settings";
 import { useRef, useState } from "react";
 import { Button } from "../components/button/Button";
 import { getWorkspace, workspaceSetupRequested } from "../core/local/store";
+import { useSidebarRail } from "../features/app/layout/useSidebarRail";
+import { SidebarToggle } from "../features/app/layout/SidebarToggle";
 
 export default function Dashboard() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [isScrolled, setIsScrolled] = useState(false);
   const workspace = getWorkspace();
+  const sidebar = useSidebarRail();
   const handleScroll = () => {
     if (containerRef.current) {
       const scrollTop = containerRef.current.scrollTop;
@@ -19,36 +22,56 @@ export default function Dashboard() {
   };
 
   return (
-    <div id="dashboard" className="flex h-vh bg-page">
+    <div id="dashboard" className="app-shell bg-page">
+      {sidebar.narrow && sidebar.open ? (
+        <button
+          type="button"
+          className="sidebar-backdrop"
+          aria-label="Close sidebar"
+          onClick={() => sidebar.setOpen(false)}
+        />
+      ) : null}
       <aside
-        className="flex flex-col"
-        style={{ flex: "0 1 var(--sidebar-width)", paddingBottom: 32 }}
+        className={`app-sidebar${sidebar.collapsed ? " is-collapsed" : ""}${
+          sidebar.open ? " is-open" : ""
+        }`}
+        style={{ paddingBottom: 32 }}
       >
-        <div style={{ padding: "24px 20px" }}>
-          <div className="flex items-center gap-8">
-            <span style={{ width: 32, height: 32 }}>
+        <div className="sidebar-header">
+          <div className="sidebar-brand">
+            <span style={{ width: 32, height: 32, flexShrink: 0 }}>
               <CiteDriveLogoWithoutBorder />
             </span>
-            <Logotype />
+            <span className="sidebar-logotype">
+              <Logotype />
+            </span>
           </div>
+          {sidebar.narrow ? (
+            <SidebarToggle
+              open={sidebar.open}
+              onToggle={() => sidebar.setOpen(!sidebar.open)}
+            />
+          ) : null}
         </div>
-        <div className="flex flex-col gap-8" style={{ padding: "0 24px 16px 24px" }}>
-          <CreateProjectButton label={"New project"} />
-          <Button
-            size="lg"
-            label={"Switch workspace"}
-            onClick={() => workspaceSetupRequested.set(true)}
-          />
-        </div>
-        <div
-          className="flex-1 flex flex-col justify-end gap-16"
-          style={{ padding: "0 24px" }}
-        >
-          <div>
-            <h3 id="help">{workspace?.meta.name ?? "CiteDrive Workspace"}</h3>
-            <p className="fs-12" style={{ color: "var(--clr-text-muted)", marginTop: 8 }}>
-              {"Projects live in this workspace as folders with project.json and library.bib."}
-            </p>
+        <div className="sidebar-body flex-1 flex flex-col">
+          <div className="flex flex-col gap-8" style={{ padding: "0 24px 16px 24px" }}>
+            <CreateProjectButton label={"New project"} />
+            <Button
+              size="lg"
+              label={"Switch workspace"}
+              onClick={() => workspaceSetupRequested.set(true)}
+            />
+          </div>
+          <div
+            className="flex-1 flex flex-col justify-end gap-16"
+            style={{ padding: "0 24px" }}
+          >
+            <div>
+              <h3 id="help">{workspace?.meta.name ?? "CiteDrive Workspace"}</h3>
+              <p className="fs-12" style={{ color: "var(--clr-text-muted)", marginTop: 8 }}>
+                {"Projects live in this workspace as folders with project.json and library.bib."}
+              </p>
+            </div>
           </div>
         </div>
       </aside>

@@ -52,6 +52,7 @@ const Sort: React.FC = () => {
           }
         }}
         size="md"
+        width="118px"
       />
 
       <IconButton
