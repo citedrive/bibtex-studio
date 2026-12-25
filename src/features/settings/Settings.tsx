@@ -53,7 +53,7 @@ export function Settings() {
         trigger={
           <IconButton
             label={"Open settings"}
-            size="md"
+            size="lg"
             icon={
               <svg
                 width="15"

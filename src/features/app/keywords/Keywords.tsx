@@ -121,7 +121,7 @@ const EntryTypeSingleValue = (props: SingleValueProps<EntryTypeOption, false>) =
   </components.SingleValue>
 );
 
-export default function Keywords() {
+export default function Keywords({ embedded = false }: { embedded?: boolean }) {
   const activeTags = useStore(tagStore);
   const activeEntryType = useStore(entryTypeStore);
   const { uuid } = useParams<{ uuid: string }>();
@@ -180,19 +180,27 @@ export default function Keywords() {
       <span className={styles.filterTrigger}>
         <IconButton
           label={filterCount ? `Filters, ${filterCount} active` : "Open filters"}
-          size="md"
+          size={embedded ? "md" : "lg"}
           hashpopup="dialog"
           expanded={open}
           icon={<MixerHorizontalIcon />}
           onClick={() => setOpen(true)}
           style={
-            filterCount
+            embedded
               ? {
-                  backgroundColor: "var(--clr-primary-hover-light)",
-                  color: "var(--clr-hover-text)",
-                  borderColor: "var(--clr-primary-hover)",
+                  border: "none",
+                  backgroundColor: filterCount
+                    ? "var(--clr-primary-hover-light)"
+                    : "transparent",
+                  color: filterCount ? "var(--clr-hover-text)" : undefined,
                 }
-              : undefined
+              : filterCount
+                ? {
+                    backgroundColor: "var(--clr-primary-hover-light)",
+                    color: "var(--clr-hover-text)",
+                    borderColor: "var(--clr-primary-hover)",
+                  }
+                : undefined
           }
         />
         {filterCount ? (

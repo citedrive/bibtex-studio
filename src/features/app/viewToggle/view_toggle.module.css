@@ -5,12 +5,12 @@
   position: relative;
   padding: 2px;
   width: 62px;
-  height: 34px;
+  height: 32px;
   display: flex;
   align-items: center;
   & .ToggleIndicator {
     width: 28px;
-    height: 28px;
+    height: 26px;
     background-color: var(--clr-control-selected);
     border-radius: 6px;
   }
@@ -27,7 +27,7 @@
     border: none;
     background: inherit;
     width: 28px;
-    height: 28px;
+    height: 26px;
     display: grid;
     place-items: center;
     & svg {

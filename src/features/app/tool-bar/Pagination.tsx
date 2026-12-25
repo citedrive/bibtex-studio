@@ -18,7 +18,7 @@ const Pagination: React.FC = () => {
         fontSize: "14px",
         color: "var(--clr-text-muted)",
         fontFamily: "var(--font-sans)",
-        height: "34px"
+        height: "32px"
       }}
     >
       {/* Item count display */}
@@ -34,8 +34,8 @@ const Pagination: React.FC = () => {
           disabled={!canPrevious}
           className="flex items-center justify-center disabled:cursor-not-allowed"
           style={{
-            width: "34px",
-            height: "34px",
+            width: "32px",
+            height: "32px",
             borderRadius: "8px",
             backgroundColor: canPrevious ? "var(--clr-background-light)" : "transparent",
             border: canPrevious ? "1px solid var(--clr-border)" : "none",
@@ -55,8 +55,8 @@ const Pagination: React.FC = () => {
           disabled={!canNext}
           className="flex items-center justify-center disabled:cursor-not-allowed"
           style={{
-            width: "34px",
-            height: "34px",
+            width: "32px",
+            height: "32px",
             borderRadius: "8px",
             backgroundColor: canNext ? "var(--clr-background-light)" : "transparent",
             border: canNext ? "1px solid var(--clr-border)" : "none",

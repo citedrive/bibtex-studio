@@ -7,7 +7,6 @@ import { useRef, useState } from "react";
 import { Toolbar } from "../features/app/tool-bar/Toolbar";
 import ReferenceList from "../features/app/references/ReferenceList";
 import { BibtexEntryEditor } from "../features/bibtex-editor";
-import Keywords from "../features/app/keywords/Keywords";
 import AddReferenceMenu from "../features/app/tool-bar/AddReferenceMenu";
 import { resetTags } from "../core/stores/tagStore";
 import { setEditorMode } from "../core/stores/editorModeStore";
@@ -88,7 +87,6 @@ function Project() {
             <div className="project-search">
               <Search />
             </div>
-            <Keywords />
           </div>
           <div className="project-header-actions">
             <AddReferenceMenu />

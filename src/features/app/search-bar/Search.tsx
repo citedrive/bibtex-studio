@@ -4,6 +4,7 @@ import { useStore } from "@nanostores/react";
 import { useEffect, useRef, useState } from "react";
 import styles from "./search.module.css";
 import { IconButton } from "../../../components/button/Button";
+import Keywords from "../keywords/Keywords";
 
 const SEARCH_OFFSET_MS = 250;
 
@@ -92,6 +93,7 @@ export default function Search() {
           }
         />
       </form>
+      <Keywords embedded />
     </div>
   );
 }
