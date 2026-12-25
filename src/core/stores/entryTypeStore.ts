@@ -3,7 +3,7 @@ import { atom } from "nanostores";
 // Store for active entry type (only one can be active at a time)
 const entryTypeStore = atom<string | null>(null);
 
-// Store for entry type as string (for GraphQL queries)
+// Store for entry type as string (for local filters)
 const entryTypeStringStore = atom<string | null>(null);
 
 // Automatically update entryTypeStringStore whenever entryTypeStore changes

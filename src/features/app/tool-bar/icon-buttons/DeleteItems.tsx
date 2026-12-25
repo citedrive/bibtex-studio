@@ -1,8 +1,4 @@
-import { useMutation } from "../../../../core/local/client";
-import {
-  DeleteRefMutation,
-  RemoveReferenceFromListMutation,
-} from "../../../../core/graphql/mutations";
+import { deleteReferences, removeFromList } from "../../../../core/local/store";
 import { useStore } from "@nanostores/react";
 import {
   selectedStore,
@@ -23,30 +19,23 @@ const DeleteItems: React.FC<DeleteItemsProps> = ({ disabled }) => {
   const selectedState = useStore(selectedStore);
   const currentList = useStore(listStore);
 
-  const [, removeFromProject] = useMutation(DeleteRefMutation);
-  const [, removeFromList] = useMutation(RemoveReferenceFromListMutation);
-
   const handleDelete = async () => {
     const isListContext = currentList.listId !== "";
 
-    const mutation = isListContext ? removeFromList : removeFromProject;
-    const variables = isListContext
-      ? { refIds: selectedState.ids, listId: currentList.listId }
-      : { ids: selectedState.ids };
-
-    const result = await mutation(variables, {
-      additionalTypenames: ["Reference", "Project"],
-    });
-
-    if (result.error) {
-      window.alertToast("Oh no..." + " " + result.error, "error");
-    } else {
+    try {
+      if (isListContext) {
+        await removeFromList(currentList.listId, selectedState.ids);
+      } else {
+        await deleteReferences(selectedState.ids);
+      }
       window.alertToast(
         isListContext
           ? "Successfully removed selected references from list."
           : "Successfully removed selected references.",
         "success"
       );
+    } catch (error) {
+      window.alertToast("Oh no..." + " " + error, "error");
     }
 
     resetIds();

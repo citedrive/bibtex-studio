@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useMutation } from "../../../core/local/client";
-import { UpdateProjectMutation } from "../../../core/graphql/mutations";
+import { renameProject } from "../../../core/local/store";
 import Dialog from "../../../components/dialog/Dialog";
 import { Button, ListButton } from "../../../components/button/Button";
 import { Label } from "../../../components/formField/Label";
@@ -19,7 +18,6 @@ export default function RenameProjectDialog({
   onOpenChange,
   oldName,
 }: RenameProjectDialogProps) {
-  const [, renameMutation] = useMutation(UpdateProjectMutation);
   const [newName, setNewName] = useState(oldName);
   const inputRef = useRef<HTMLInputElement>(null);
   const handleRename = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -27,13 +25,7 @@ export default function RenameProjectDialog({
     if (!newName.trim() || newName === oldName) return;
 
     try {
-      const result = await renameMutation({ id, name: newName });
-
-      if (result.error) {
-        window.alertToast(result.error.message, "error");
-        return;
-      }
-
+      await renameProject(id, newName);
       window.alertToast("Project renamed successfully!", "success");
       onOpenChange(false);
     } catch (erro) {

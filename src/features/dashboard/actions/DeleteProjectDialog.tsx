@@ -1,5 +1,4 @@
-import { useMutation } from "../../../core/local/client";
-import { DeleteProjectMutation } from "../../../core/graphql/mutations";
+import { deleteProject } from "../../../core/local/store";
 import AlertDialogComposition from "../../../components/dialog/AlertDialog";
 import { Button, ListButton } from "../../../components/button/Button";
 import {
@@ -18,18 +17,9 @@ export default function DeleteProjectDialog({
   onOpenChange,
   projectTitle,
 }: DeleteProjectDialogProps) {
-  const [, deleteMutation] = useMutation(DeleteProjectMutation);
   const handleDelete = async () => {
     try {
-      const result = await deleteMutation(
-        { id },
-        { additionalTypenames: ["Project"] }
-      );
-
-      if (result.error) {
-        window.alertToast("Oh no! " + result.error.message, "error");
-      }
-
+      await deleteProject(id);
       window.alertToast(
         `Project "${projectTitle}" deleted successfully!`,
         "success"

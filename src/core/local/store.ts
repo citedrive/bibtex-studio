@@ -420,6 +420,15 @@ export async function loadProject(id: string): Promise<LoadedProject> {
   return loadProjectFromPath(await projectPathById(id));
 }
 
+export async function loadReference(id: string): Promise<LoadedReference | null> {
+  const projects = await listProjects();
+  for (const project of projects) {
+    const reference = project.references.find((item) => item.id === id);
+    if (reference) return reference;
+  }
+  return null;
+}
+
 export async function listProjects(): Promise<LoadedProject[]> {
   const workspace = await requireWorkspace();
   const names = await readDir(workspace.path);

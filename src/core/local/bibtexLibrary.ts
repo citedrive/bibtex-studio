@@ -70,11 +70,3 @@ export function serializeLibrary(entries: ParsedLibraryEntry[]): string {
     .concat(entries.length ? "\n" : "");
   return tidyBibTeXDocument(raw);
 }
-
-export function decodeBibtexPayload(value: string): string {
-  try {
-    return decodeURIComponent(escape(window.atob(value)));
-  } catch {
-    return value;
-  }
-}

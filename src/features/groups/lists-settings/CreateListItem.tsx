@@ -1,6 +1,5 @@
 import React, { useState } from "react";
-import { useMutation } from "../../../core/local/client";
-import { CreateListMutation } from "../../../core/graphql/mutations";
+import { createList } from "../../../core/local/store";
 import { useParams } from "react-router-dom";
 import { Input } from "../../../components/formField/Input";
 interface CreateGroupProps {
@@ -9,24 +8,18 @@ interface CreateGroupProps {
 
 const CreateGroup: React.FC<CreateGroupProps> = ({ setCreateNewGroup }) => {
   const [name, setName] = useState<string>("");
-  const [, createNewList] = useMutation(CreateListMutation);
   const { uuid } = useParams<{ uuid: string }>();
 
   const handleCreate = async (nameOverride?: string) => {
     const trimmedName = (nameOverride ?? name).trim();
     if (!trimmedName || !uuid) return;
 
-    const result = await createNewList(
-      { project: uuid, name: trimmedName },
-      { additionalTypenames: ["Project"] }
-    );
-
-    if (result.error) {
-      // Convert error to string to prevent React rendering errors
-      const errorMessage = result.error.message || String(result.error);
-      window.alertToast(`Failed to create list: ${errorMessage}`, "error");
-    } else {
+    try {
+      await createList(uuid, trimmedName);
       setName("");
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      window.alertToast(`Failed to create list: ${errorMessage}`, "error");
     }
   };
 

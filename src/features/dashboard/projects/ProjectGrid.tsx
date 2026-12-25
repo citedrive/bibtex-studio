@@ -1,29 +1,13 @@
-import React, { useMemo } from "react";
+import React from "react";
 import { Project } from "./ProjectCard";
-import { useQuery } from "../../../core/local/client";
-import { ProjectsQuery } from "../../../core/graphql/queries";
-import type { QueryResult } from "./types";
+import { useLocalData } from "../../../core/local/hooks";
+import { listProjects } from "../../../core/local/store";
 import Spinner from "../../../components/spinner/Spinner";
 import { CreateProjectButton } from "../create/createProject";
+
 export const CardGrid: React.FC = () => {
-  const [result] = useQuery<QueryResult>({
-    query: ProjectsQuery,
-    variables: {
-      id: null,
-    },
-    context: useMemo(() => ({ additionalTypenames: ["Project", "List"] }), []),
-  });
-
-  const { data, fetching, error } = result;
-  const projectData = data?.projects || [];
-
-  if (fetching) {
-    return (
-      <div className="flex-1 grid place-center w-100">
-        <Spinner size="md" />
-      </div>
-    );
-  }
+  const { data, fetching, error } = useLocalData(() => listProjects(), []);
+  const projectData = data ?? [];
 
   if (fetching) {
     return (
@@ -87,13 +71,13 @@ export const CardGrid: React.FC = () => {
       >
         {projectData.map((project) => (
           <Project
-            key={project.id}
-            id={project.id}
-            name={project.name}
-            permissions={project.permissions}
-            entriesCount={project.entriesCount || 0}
-            creator={project.creator.pk}
-            created={project.created}
+            key={project.meta.id}
+            id={project.meta.id}
+            name={project.meta.name}
+            permissions={[]}
+            entriesCount={project.references.length}
+            creator="local"
+            created={project.meta.created}
           />
         ))}
       </ul>

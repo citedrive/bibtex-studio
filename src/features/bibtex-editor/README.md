@@ -237,7 +237,7 @@ Each component is designed to be easily testable:
 - **@citedrive/codemirror-lang-bibtex** - BibTeX language support
 - **bibtex-tidy** - BibTeX processing
 - **framer-motion** - Animations
-- **urql** - GraphQL client
+- **local store** - project and reference data
 
 ## 🤝 Contributing
 

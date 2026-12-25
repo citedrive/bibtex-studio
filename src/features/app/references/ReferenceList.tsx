@@ -1,6 +1,6 @@
-import React, { useMemo, useEffect, UIEvent, Ref } from "react";
-import { TableQuery, ReferencesCountQuery } from "../../../core/graphql/queries";
-import { useQuery } from "../../../core/local/client";
+import React, { useEffect, UIEvent, Ref } from "react";
+import { useLocalData } from "../../../core/local/hooks";
+import { filterReferences, loadProject } from "../../../core/local/store";
 import { setAllIds } from "../../../core/stores/selectedIdsStore";
 import { setTotalItems, usePagination, resetPagination } from "../../../core/stores/paginationStore";
 import ReferenceItem from "./ReferenceItem";
@@ -12,19 +12,6 @@ import { entryTypeStringStore } from "../../../core/stores/entryTypeStore";
 import { $searchInput } from "../../../core/stores/searchStore";
 import { currentSortSignal } from "../../../core/stores/sortByStore";
 import Spinner from "../../../components/spinner/Spinner";
-type Reference = {
-  citationKey: string;
-  entryType: string;
-  id: string;
-
-  json: {
-    title: string;
-    author: string;
-    year: string;
-    date: string; 
-    keywords: string;
-  };
-};
 
 type ReferenceListProps = {
   ref: Ref<HTMLUListElement>;
@@ -57,84 +44,69 @@ const ReferenceList: React.FC<ReferenceListProps> = ({
   const entryType = useStore(entryTypeStringStore);
   const { currentPage, pageSize } = usePagination();
 
-  // Calculate offset for pagination
   const offset = (currentPage - 1) * pageSize;
+  const created =
+    sortState === "created"
+      ? Ordering.ASC_NULLS_FIRST
+      : sortState === "-created"
+      ? Ordering.DESC_NULLS_FIRST
+      : null;
+  const title =
+    sortState === "title"
+      ? Ordering.ASC_NULLS_FIRST
+      : sortState === "-title"
+      ? Ordering.DESC_NULLS_FIRST
+      : null;
+  const author =
+    sortState === "author"
+      ? Ordering.ASC_NULLS_FIRST
+      : sortState === "-author"
+      ? Ordering.DESC_NULLS_FIRST
+      : null;
+  const date =
+    sortState === "date"
+      ? Ordering.ASC_NULLS_FIRST
+      : sortState === "-date"
+      ? Ordering.DESC_NULLS_FIRST
+      : null;
+  const listId = list.listId === "" ? null : list.listId;
 
-  // Query for total count
-  const [countResult] = useQuery({
-    query: ReferencesCountQuery,
-    variables: {
-      projectID: uuid || null,
-      listId: list.listId === "" ? null : list.listId,
-      search,
-      tags,
-      entryType,
+  const { data, fetching, error } = useLocalData(
+    async () => {
+      const project = await loadProject(uuid || "");
+      const filtered = filterReferences(project, {
+        listId,
+        search,
+        tags,
+        entryType,
+        created,
+        author,
+        title,
+        date,
+      });
+      return {
+        total: filtered.length,
+        references: filtered.slice(offset, offset + pageSize),
+      };
     },
-  });
+    [uuid, listId, search, tags, entryType, created, author, title, date, offset, pageSize],
+    !uuid,
+  );
 
-  // Query for paginated references
-  const [result] = useQuery({
-    query: TableQuery,
-    context: useMemo(() => ({ additionalTypenames: ["Reference"] }), []),
-    variables: {
-      limit: pageSize,
-      offset,
-      deleted: false,
-      projectID: uuid || null,
-      created:
-        sortState === "created"
-          ? Ordering.ASC_NULLS_FIRST
-          : sortState === "-created"
-          ? Ordering.DESC_NULLS_FIRST
-          : null,
-      title:
-        sortState === "title"
-          ? Ordering.ASC_NULLS_FIRST
-          : sortState === "-title"
-          ? Ordering.DESC_NULLS_FIRST
-          : null,
-      author:
-        sortState === "author"
-          ? Ordering.ASC_NULLS_FIRST
-          : sortState === "-author"
-          ? Ordering.DESC_NULLS_FIRST
-          : null,
-      date:
-        sortState === "date"
-          ? Ordering.ASC_NULLS_FIRST
-          : sortState === "-date"
-          ? Ordering.DESC_NULLS_FIRST
-          : null,
-      tags,
-      entryType,
-      search,
-      listId: list.listId === "" ? null : list.listId,
-    },
-  });
-
-  const { data, fetching, error } = result;
-  const { data: countData } = countResult;
-
-  // Update total items when count data changes
   useEffect(() => {
-    if (countData?.references) {
-      setTotalItems(countData.references.length);
+    if (data) {
+      setTotalItems(data.total);
     }
-  }, [countData]);
+  }, [data]);
 
-  // Reset pagination when filters change, but preserve total items until new count is loaded
   useEffect(() => {
-    resetPagination(); // This now preserves totalItems while resetting currentPage
+    resetPagination();
   }, [uuid, list.listId, search, tags, entryType, sortState]);
 
   useEffect(() => {
     if (data) {
-      const newIds = data.references.map(
-        (reference: { id: string }) => reference.id
-      );
-      const newKeys = data.references.map(
-        (reference: { citationKey: string }) => reference.citationKey
-      );
+      const newIds = data.references.map((reference) => reference.id);
+      const newKeys = data.references.map((reference) => reference.citationKey);
       setAllIds(newIds, newKeys);
     }
   }, [data]);
@@ -151,7 +123,7 @@ const ReferenceList: React.FC<ReferenceListProps> = ({
       </div>
     );
 
-  if (data.references.length === 0)
+  if (!data || data.references.length === 0)
     return (
       <div className="flex-1 grid place-center">
         <div
@@ -184,11 +156,22 @@ const ReferenceList: React.FC<ReferenceListProps> = ({
       }}
       onScroll={handleScroll}
     >
-      {data.references.map((ref: Reference, index: number) => (
+      {data.references.map((reference, index) => (
         <ReferenceItem
           view={view}
           key={index}
-          refData={ref}
+          refData={{
+            id: reference.id,
+            citationKey: reference.citationKey,
+            entryType: reference.entryType,
+            json: {
+              title: reference.json.title ?? "",
+              author: reference.json.author ?? "",
+              year: reference.json.year ?? "",
+              date: reference.json.date ?? "",
+              keywords: reference.json.keywords ?? "",
+            },
+          }}
           onClick={handleClick}
         />
       ))}

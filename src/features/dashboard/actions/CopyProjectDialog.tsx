@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useMutation } from "../../../core/local/client";
-import { CloneProjectMutation } from "../../../core/graphql/mutations";
+import { cloneProject } from "../../../core/local/store";
 import Dialog from "../../../components/dialog/Dialog";
 import { Button, ListButton } from "../../../components/button/Button";
 import { Label } from "../../../components/formField/Label";
@@ -19,7 +18,6 @@ export default function CopyProjectDialog({
   oldName,
   onOpenChange,
 }: CopyProjectDialogProps) {
-  const [, cloneMutation] = useMutation(CloneProjectMutation);
   const [newName, setNewName] = useState(oldName + " (copy)");
   const inputRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -33,16 +31,7 @@ export default function CopyProjectDialog({
     if (!newName.trim()) return;
 
     try {
-      const result = await cloneMutation(
-        { id, name: newName },
-        { additionalTypenames: ["Project"] }
-      );
-
-      if (result.error) {
-        window.alertToast(result.error.message, "error");
-        return;
-      }
-
+      await cloneProject(id, newName);
       window.alertToast("Project copied successfully!", "success");
       onOpenChange(false);
     } catch (error) {

@@ -1,5 +1,4 @@
-import { useMutation } from "../../../core/local/client";
-import { DeleteListMutation } from "../../../core/graphql/mutations";
+import { deleteList } from "../../../core/local/store";
 import AlertDialogComposition from "../../../components/dialog/AlertDialog";
 import {
   AlertDialogAction,
@@ -17,17 +16,10 @@ export default function DeleteListItemDialog({
   groupName,
   active,
 }: DeleteListItemDialogProps) {
-  const [, deleteMutation] = useMutation(DeleteListMutation);
   const handleDelete = async () => {
+    if (!id) return;
     try {
-      const result = await deleteMutation(
-        { id },
-        { additionalTypenames: ["ListItem", "Project"] }
-      );
-
-      if (result.error) {
-        window.alertToast(`Oh no! ${result.error.message}`, "error");
-      }
+      await deleteList(id);
     } catch (error) {
       window.alertToast(`An unexpected error occurred: ${error}`, "error");
     }

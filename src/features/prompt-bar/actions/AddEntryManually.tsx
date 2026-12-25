@@ -2,18 +2,15 @@ import { useState } from "react";
 import { Button } from "../../../components/button/Button";
 import { BibTeXFormEditor } from "../../bibtex-editor";
 import type { AddEntryManuallyProps } from "../types";
-import { ImportBibMutation } from "../../../core/graphql/mutations";
+import { importBibtex } from "../../../core/local/store";
 import { listStore } from "../../../core/stores/listStore";
 import { useParams } from "react-router-dom";
 import { useStore } from "@nanostores/react";
-import { useMutation } from "../../../core/local/client";
-import { utf8_to_b64 } from "../../../utils/utf8";
 import { parseBibTeX } from "../../bibtex-editor/utils/bibtexParser";
 
 export default function AddEntryManually({ onClose }: AddEntryManuallyProps) {
   const [bibtexContent, setBibtexContent] = useState<string>("");
   const [isSaving, setIsSaving] = useState<boolean>(false);
-  const [, createReference] = useMutation(ImportBibMutation);
   const list = useStore(listStore);
   const { uuid } = useParams();
 
@@ -26,22 +23,11 @@ export default function AddEntryManually({ onClose }: AddEntryManuallyProps) {
     try {
       setIsSaving(true);
 
-      const result = await createReference(
-        {
-          project: uuid || "",
-          listId: list.listId === "" ? "" : list.listId,
-          bibtex: utf8_to_b64(bibtexContent),
-        },
-        {
-          additionalTypenames: ["Reference", "Project", "Tag"],
-        },
+      await importBibtex(
+        uuid || "",
+        bibtexContent,
+        list.listId === "" ? null : list.listId,
       );
-
-      if (result.error) {
-        const errorMessage = result.error.message || String(result.error);
-        window.alertToast("Error saving BibTeX entry: " + errorMessage, "error");
-        return;
-      }
       onClose();
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : String(error);

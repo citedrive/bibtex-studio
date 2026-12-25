@@ -1,32 +1,36 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useQuery, useMutation } from '../../../core/local/client';
-import { ReferenceQuery } from '../../../core/graphql/queries';
-import { UpdateBibtexEntry } from '../../../core/graphql/mutations';
+import { useLocalData } from '../../../core/local/hooks';
+import { loadReference, updateBibtexEntry } from '../../../core/local/store';
 import { jsonToBibtex, tidyBibTeX } from '../utils';
-import { utf8_to_b64 } from '../../../utils/utf8';
 
 export const useBibTeXEditor = (id: string | null) => {
   const [editorValue, setEditorValue] = useState<string>("");
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [isSaving, setIsSaving] = useState<boolean>(false);
 
-  const [, updateReference] = useMutation(UpdateBibtexEntry);
-
-  const [result] = useQuery({
-    query: ReferenceQuery,
-    variables: { id },
-    pause: !id,
-  });
-
-  const { data, fetching, error } = result;
+  const { data, fetching, error } = useLocalData(
+    () => loadReference(id || ""),
+    [id],
+    !id,
+  );
 
   useEffect(() => {
     setEditorValue("");
   }, [id]);
 
   useEffect(() => {
-    if (data?.references?.[0]?.json) {
-      const formatted = tidyBibTeX(jsonToBibtex({ data }));
+    if (data?.json) {
+      const formatted = tidyBibTeX(jsonToBibtex({
+        data: {
+          references: [
+            {
+              json: data.json,
+              citationKey: data.citationKey,
+              entryType: data.entryType,
+            },
+          ],
+        },
+      }));
       setEditorValue(formatted);
     }
   }, [data]);
@@ -38,20 +42,7 @@ export const useBibTeXEditor = (id: string | null) => {
       setIsSaving(true);
       const formatted = tidyBibTeX(bibtex);
       setEditorValue(formatted);
-      const result = await updateReference(
-        {
-          id,
-          bibtex: utf8_to_b64(formatted),
-        },
-        {
-          additionalTypenames: ["Reference","Tag"],
-        }
-      );
-
-      if (result.error) {
-        window.alertToast("Oh no! " + result.error, "error");
-        return false;
-      }
+      await updateBibtexEntry(id, formatted);
       return true;
     } catch (error) {
       window.alertToast("Unexpected error while saving: " + error, "error");
@@ -59,7 +50,7 @@ export const useBibTeXEditor = (id: string | null) => {
     } finally {
       setIsSaving(false);
     }
-  }, [id, editorValue, updateReference]);
+  }, [id, editorValue]);
 
   const toggleFullscreen = useCallback(() => {
     setIsFullscreen(prev => !prev);
@@ -82,4 +73,4 @@ export const useBibTeXEditor = (id: string | null) => {
     toggleFullscreen,
     resetEditor,
   };
-}; 
+};

@@ -2,10 +2,9 @@ import React, { useState } from "react";
 import { setListState } from "../../core/stores/listStore";
 import styles from "./groups.module.css";
 import { useStore } from "@nanostores/react";
-import { useMutation } from "../../core/local/client";
+import { addToList } from "../../core/local/store";
 import { selectedStore, resetIds } from "../../core/stores/selectedIdsStore";
 import { clearDraggedIds, readDraggedIds } from "../../core/stores/dragIdsStore";
-import { AddToListMutation } from "../../core/graphql/mutations";
 import { IconButton } from "../../components/button/Button";
 import DeleteListItemDialog from "./lists-settings/DeleteListItemDialog";
 import RenameGroup from "./lists-settings/RenameListItemDialog";
@@ -30,7 +29,6 @@ const GroupItem: React.FC<GroupItemProps> = ({
 }) => {
   const [isDragOver, setIsDragOver] = useState(false);
   const selectedState = useStore(selectedStore);
-  const [, addToList] = useMutation(AddToListMutation);
   const [isRenaming, setIsRenaming] = useState(false);
 
   const handleDrop = async (e: React.DragEvent) => {
@@ -44,24 +42,18 @@ const GroupItem: React.FC<GroupItemProps> = ({
     const refIds = draggedIds.length > 0 ? draggedIds : selectedState.ids;
     if (refIds.length === 0) return;
 
-    const result = await addToList(
-      { listId, refIds },
-      { additionalTypenames: ["List", "Reference", "Project"] }
-    );
-
-    clearDraggedIds();
-
-    if (result.error) {
-      // Convert error to string to prevent React rendering errors
-      const errorMessage = result.error.message || String(result.error);
-      window.alertToast(`Oh no! ${errorMessage}`, "error");
-    } else {
-      // Ensure groupName is always a valid non-empty string
+    try {
+      await addToList(listId, refIds);
       const groupName = (listName && String(listName).trim()) || "Groups";
       const count = refIds.length;
       const message = `${count} ${count === 1 ? "item" : "items"} added to '${groupName}'`;
       window.alertToast(message, "success");
       resetIds();
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      window.alertToast(`Oh no! ${errorMessage}`, "error");
+    } finally {
+      clearDraggedIds();
     }
   };
 

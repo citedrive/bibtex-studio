@@ -1,8 +1,8 @@
 import React, { useState, useMemo } from "react";
 import ChevronDown from "../../assets/icons/ChevronDown";
 import ChevronLeft from "../../assets/icons/ChevronLeft";
-import { ListsQuery } from "../../core/graphql/queries";
-import { useQuery } from "../../core/local/client";
+import { useLocalData } from "../../core/local/hooks";
+import { loadProject } from "../../core/local/store";
 import { useParams } from "react-router-dom";
 import CreateGroup from "./lists-settings/CreateListItem";
 import GroupItem from "./GroupItem";
@@ -23,26 +23,22 @@ const GroupAccordion: React.FC = () => {
     setCreateNewGroup(true);
   }
 
-  const [result] = useQuery({
-    query: ListsQuery,
-    context: useMemo(() => ({ additionalTypenames: ["Reference"] }), []),
-    variables: {
-      id: uuid || null,
-    },
-  });
+  const { data, fetching } = useLocalData(
+    () => loadProject(uuid || ""),
+    [uuid],
+    !uuid,
+  );
 
-  const { data, fetching } = result;
-
+  const listGroups = data?.meta.lists || [];
   const groups = useMemo(() => {
-    const listGroups = data?.projects?.[0]?.listSet || [];
     return [
-      { id: null, name: "All" },
-      ...listGroups.map((g: { id: string; name: string }) => ({
+      { id: null as string | null, name: "All" },
+      ...listGroups.map((g) => ({
         id: g.id,
         name: g.name,
       })),
     ];
-  }, [data]);
+  }, [listGroups]);
 
   const SelectAll = () => (
     <Button
@@ -167,12 +163,12 @@ const GroupAccordion: React.FC = () => {
                     className="remove-list-styles"
                     style={{ padding: "0 16px 0 32px" }}
                   >
-                    {groups.slice(1).map((group) => (
+                    {listGroups.map((group) => (
                       <GroupItem
-                        key={group.id ?? "all"}
+                        key={group.id}
                         group={group}
                         listName={group.name}
-                        listId={group.id ?? "all"}
+                        listId={group.id}
                         activeGroupId={activeGroupId}
                         hoveredGroupId={hoveredGroupId}
                         setActiveGroupId={setActiveGroupId}

@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { useMutation } from "../../../core/local/client";
-import { NewProjectMutation } from "../../../core/graphql/mutations";
+import { createProject } from "../../../core/local/store";
 import { projectStore } from "../../../core/stores/projectStore";
 import Dialog from "../../../components/dialog/Dialog";
 import { Button } from "../../../components/button/Button";
@@ -12,33 +11,23 @@ import { useNavigate } from "react-router-dom";
 export function CreateProjectButton({ label }: { label: string }) {
   const [title, setTitle] = useState("");
   const [loading, setLoading] = useState(false);
-  const [, createProject] = useMutation(NewProjectMutation);
   const navigate = useNavigate();
   const handleCreate = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!title.trim()) return;
 
     setLoading(true);
-    const result = await createProject({
-      name: title.trim(),
-      projectType: "2",
-    });
-    setLoading(false);
-
-    const { error, data } = result;
-
-    if (error) {
-      window.alertToast("Oh no! " + error.message, "error");
-      return;
-    }
-
-    const newProject = (data as { createProject?: { id: string; name: string } } | undefined)?.createProject;
-    if (newProject) {
+    try {
+      const project = await createProject(title.trim());
       projectStore.set({
-        projectId: newProject.id,
-        projectName: newProject.name,
+        projectId: project.meta.id,
+        projectName: project.meta.name,
       });
-      navigate(`/${newProject.id}/${newProject.name}`);
+      navigate(`/${project.meta.id}/${project.meta.name}`);
+    } catch (error) {
+      window.alertToast("Oh no! " + (error instanceof Error ? error.message : String(error)), "error");
+    } finally {
+      setLoading(false);
     }
   };
 

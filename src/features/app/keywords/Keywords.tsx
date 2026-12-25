@@ -1,4 +1,3 @@
-import {useMemo} from "react";
 import Select, {
   components,
   GroupBase,
@@ -14,8 +13,8 @@ import Select, {
 import "./select.css";
 import CrossIcon from "../../../assets/icons/CrossIcon";
 import DownArrowLarge from "../../../assets/icons/DownArrowLarge";
-import { TagsQuery, EntryTypesQuery } from "../../../core/graphql/queries";
-import { useQuery } from "../../../core/local/client";
+import { useLocalData } from "../../../core/local/hooks";
+import { loadProject, projectTags } from "../../../core/local/store";
 import { toggleTag, tagStore, resetTags } from "../../../core/stores/tagStore";
 import { setEntryType, entryTypeStore, resetEntryType } from "../../../core/stores/entryTypeStore";
 import { useStore } from "@nanostores/react";
@@ -133,26 +132,28 @@ export default function Keywords() {
   const activeEntryType = useStore(entryTypeStore);
   const { uuid } = useParams<{ uuid: string }>();
   
-  const [tagsResult] = useQuery({
-    query: TagsQuery,
-    variables: { projectID: uuid },
-    context: useMemo(() => ({ additionalTypenames: ["Tag"] }), []),
-  });
+  const { data, fetching, error } = useLocalData(
+    async () => {
+      const project = await loadProject(uuid || "");
+      return {
+        tags: projectTags(project),
+        entryTypes: Array.from(
+          new Set(
+            project.references
+              .map((reference) => reference.entryType)
+              .filter((value) => value && value.trim() !== ""),
+          ),
+        ),
+      };
+    },
+    [uuid],
+    !uuid,
+  );
 
-  const [entryTypesResult] = useQuery({
-    query: EntryTypesQuery,
-    variables: { projectID: uuid },
-    context: useMemo(() => ({ additionalTypenames: ["Reference"] }), []),
-  });
-
-  const { data: tagsData, fetching: tagsFetching, error: tagsError } = tagsResult;
-  const { data: entryTypesData, fetching: entryTypesFetching, error: entryTypesError } = entryTypesResult;
-  
-  if (tagsError) return <p>{"Error loading tags"}</p>;
-  if (entryTypesError) return <p>{"Error loading entry types"}</p>;
+  if (error) return <p>{"Error loading tags"}</p>;
 
   const tagOptions: TagOption[] =
-    tagsData?.tags?.map((tag: { id: string; name: string }) => ({
+    data?.tags.map((tag) => ({
       value: tag.id,
       label: tag.name,
     })) || [];
@@ -163,14 +164,7 @@ export default function Keywords() {
         .filter((opt): opt is TagOption => !!opt)
     : [];
 
-  // Get unique entry types from the data
-  const uniqueEntryTypes: string[] = Array.from(
-    new Set(
-      entryTypesData?.references
-        ?.map((ref: { entryType: string }) => ref.entryType)
-        .filter((entryType: string) => entryType && entryType.trim() !== '') || []
-    )
-  );
+  const uniqueEntryTypes: string[] = data?.entryTypes ?? [];
 
   const entryTypeOptions: EntryTypeOption[] = uniqueEntryTypes.map((entryType) => ({
     value: entryType,
@@ -180,8 +174,6 @@ export default function Keywords() {
   const entryTypeValue: EntryTypeOption | null = activeEntryType
     ? entryTypeOptions.find((opt) => opt.value === activeEntryType) || null
     : null;
-
-  const fetching = tagsFetching || entryTypesFetching;
 
   return (
     <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-start' }}>

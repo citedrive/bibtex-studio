@@ -1,7 +1,6 @@
-import { useMemo, useState } from "react";
-import { useQuery, useMutation } from "../../../../core/local/client";
-import { CopyToProjectMutation } from "../../../../core/graphql/mutations";
-import { ProjectsQuery } from "../../../../core/graphql/queries";
+import { useState } from "react";
+import { useLocalData } from "../../../../core/local/hooks";
+import { copyReferencesToProject, listProjects } from "../../../../core/local/store";
 import { useStore } from "@nanostores/react";
 import {
   selectedStore,
@@ -12,43 +11,31 @@ import DialogComposition from "../../../../components/dialog/Dialog";
 import CopyIcon from "../../../../assets/icons/CopyIcon";
 const CopyToAnotherProject = ({ disabled }: { disabled?: boolean }) => {
   const selectedState = useStore(selectedStore);
-  const [{ data, fetching, error }] = useQuery({
-    query: ProjectsQuery,
-    context: useMemo(() => ({ additionalTypenames: ["Project", "List"] }), []),
-  });
-  const [, copyToProjectMutation] = useMutation(CopyToProjectMutation);
+  const { data, fetching, error } = useLocalData(() => listProjects(), []);
 
   const [selectedProjectId, setSelectedProjectId] = useState("");
   const [, setSelectedProjectName] = useState("");
 
   const handleSelectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const selectedId = e.target.value;
-    const selected = data?.projects?.find(
-      (p: { id: string }) => p.id === selectedId
-    );
+    const selected = data?.find((project) => project.meta.id === selectedId);
     setSelectedProjectId(selectedId);
-    setSelectedProjectName(selected?.name || "");
+    setSelectedProjectName(selected?.meta.name || "");
   };
 
   const handleCopy = () => {
     if (!selectedProjectId) return;
 
-    copyToProjectMutation({
-      projectId: selectedProjectId,
-      refIds: selectedState.ids,
-    }, {
-        additionalTypenames: ["Reference", "Project"],  
-    }).then((result) => {
-      if (!result.error) {
+    copyReferencesToProject(selectedProjectId, selectedState.ids)
+      .then(() => {
         resetIds();
         setSelectedProjectId("");
         setSelectedProjectName("");
         window.alertToast("Entries copied to project", "success");
-      }
-      else{
+      })
+      .catch(() => {
         window.alertToast("Error copying entries to project", "error");
-      }
-    });
+      });
   };
 
   return (
@@ -112,13 +99,11 @@ const CopyToAnotherProject = ({ disabled }: { disabled?: boolean }) => {
               <option value="" disabled>
                 {"Select a project"}
               </option>
-              {data?.projects?.map(
-                ({ id, name }: { id: string; name: string }) => (
-                  <option key={id} value={id}>
-                    {name}
+              {data?.map((project) => (
+                  <option key={project.meta.id} value={project.meta.id}>
+                    {project.meta.name}
                   </option>
-                )
-              )}
+                ))}
             </select>
             <Button
               primary

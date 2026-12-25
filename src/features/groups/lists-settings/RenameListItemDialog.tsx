@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { useMutation } from "../../../core/local/client";
-import { RenameListMutation } from "../../../core/graphql/mutations";
+import { renameList } from "../../../core/local/store";
 import { Label } from "../../../components/formField/Label";
 import { Input } from "../../../components/formField/Input";
 interface RenameProjectDialogProps {
@@ -14,24 +13,18 @@ export default function RenameGroup({
   oldName,
   setIsRenaming,
 }: RenameProjectDialogProps) {
-  const [, renameMutation] = useMutation(RenameListMutation);
   const [newName, setNewName] = useState(oldName);
 
   const handleRename = async (nameOverride?: string) => {
     const trimmedName = (nameOverride ?? newName).trim();
     if (!trimmedName || trimmedName === oldName) return;
 
-    const result = await renameMutation(
-      { id, name: trimmedName },
-      { additionalTypenames: ["Project"] }
-    );
-
-    if (result.error) {
-      // Convert error to string to prevent React rendering errors
-      const errorMessage = result.error.message || String(result.error);
-      window.alertToast(`Failed to rename: ${errorMessage}`, "error");
-    } else {
+    try {
+      await renameList(id, trimmedName);
       window.alertToast("Renamed successfully:", "success");
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      window.alertToast(`Failed to rename: ${errorMessage}`, "error");
     }
     setIsRenaming(false);
   };
