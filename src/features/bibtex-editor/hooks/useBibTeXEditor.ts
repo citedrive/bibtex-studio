@@ -21,21 +21,27 @@ export const useBibTeXEditor = (id: string | null) => {
   const { data, fetching, error } = result;
 
   useEffect(() => {
+    setEditorValue("");
+  }, [id]);
+
+  useEffect(() => {
     if (data?.references?.[0]?.json) {
       const formatted = tidyBibTeX(jsonToBibtex({ data }));
       setEditorValue(formatted);
     }
   }, [data]);
 
-  const handleSave = useCallback(async () => {
+  const handleSave = useCallback(async (bibtex = editorValue) => {
     if (!id) return;
     
     try {
       setIsSaving(true);
+      const formatted = tidyBibTeX(bibtex);
+      setEditorValue(formatted);
       const result = await updateReference(
         {
           id,
-          bibtex: utf8_to_b64(editorValue),
+          bibtex: utf8_to_b64(formatted),
         },
         {
           additionalTypenames: ["Reference","Tag"],

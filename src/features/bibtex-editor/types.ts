@@ -29,6 +29,11 @@ export interface BibTeXEditorProps {
   theme?: ReturnType<typeof EditorView.theme>;
 }
 
+export interface BibTeXEditorHandle {
+  getValue: () => string;
+  setValue: (value: string) => void;
+}
+
 export interface BibTeXEntryEditorProps {
   bibtex: string;
   editorOpen: boolean;
@@ -39,6 +44,7 @@ export interface BibTeXEntryEditorProps {
 export interface BibTeXCommandButtonsProps {
   value: string;
   setValue: (newValue: string) => void;
+  getCurrentValue?: () => string;
 }
 
 export interface BibTeXHeaderProps {
@@ -51,6 +57,7 @@ export interface BibTeXHeaderProps {
 export interface BibTeXToolbarProps {
   value: string;
   setValue: (newValue: string) => void;
+  getCurrentValue?: () => string;
   onSave: () => void;
   isSaving?: boolean;
 }

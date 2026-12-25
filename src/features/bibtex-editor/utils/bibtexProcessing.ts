@@ -69,6 +69,18 @@ export const formatBibTeX = (entry: string): string => {
 };
 
 /**
+ * Tidy a BibTeX document for storage. Keeps entry order and skips UI toasts.
+ */
+export const tidyBibTeXDocument = (entry: string): string => {
+  if (!entry.trim()) return entry;
+  try {
+    return tidy(entry, { ...DEFAULT_FORMAT_OPTIONS, sort: false }).bibtex;
+  } catch {
+    return entry;
+  }
+};
+
+/**
  * Escape special characters in BibTeX
  */
 export const escapeBibTeX = (entry: string): string => {

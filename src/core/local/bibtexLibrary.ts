@@ -1,4 +1,5 @@
 import { parseBibTeX } from "../../features/bibtex-editor/utils/bibtexParser";
+import { tidyBibTeXDocument } from "../../features/bibtex-editor/utils/bibtexProcessing";
 
 export type ParsedLibraryEntry = {
   citationKey: string;
@@ -57,7 +58,7 @@ export function parseLibrary(bibtex: string): ParsedLibraryEntry[] {
 }
 
 export function serializeLibrary(entries: ParsedLibraryEntry[]): string {
-  return entries
+  const raw = entries
     .map((entry) => {
       const fields = Object.entries(entry.fields)
         .filter(([, value]) => value !== undefined && value !== "")
@@ -67,6 +68,7 @@ export function serializeLibrary(entries: ParsedLibraryEntry[]): string {
     })
     .join("\n\n")
     .concat(entries.length ? "\n" : "");
+  return tidyBibTeXDocument(raw);
 }
 
 export function decodeBibtexPayload(value: string): string {

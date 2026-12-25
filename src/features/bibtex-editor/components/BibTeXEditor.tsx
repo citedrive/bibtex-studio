@@ -1,11 +1,12 @@
-import CodeMirror from "@uiw/react-codemirror";
+import { forwardRef, useImperativeHandle, useMemo, useRef } from "react";
+import CodeMirror, { type ReactCodeMirrorRef } from "@uiw/react-codemirror";
 import { createTheme } from "@uiw/codemirror-themes";
 import { bibtex } from "@citedrive/codemirror-lang-bibtex";
 
 import { EditorView } from "@codemirror/view";
 import { tags as t } from "@lezer/highlight";
 import type { Extension } from "@codemirror/state";
-import { BibTeXEditorProps } from "../types";
+import type { BibTeXEditorHandle, BibTeXEditorProps } from "../types";
 import { useTheme } from "../../theme/hooks/useTheme";
 import { useStore } from "@nanostores/react";
 import { bibtexModeStore } from "../../../core/stores/bibtexModeStore";
@@ -102,17 +103,18 @@ const editorTheme = EditorView.theme({
   },
 });
 
-export default function BibTeXEditor({
+const BibTeXEditor = forwardRef<BibTeXEditorHandle, BibTeXEditorProps>(function BibTeXEditor({
   value,
   onChange,
   placeholder = "Enter BibTeX entry...",
   readOnly = false,
   gutters,
-}: BibTeXEditorProps) {
+}, ref) {
   const { theme } = useTheme();
   const isBibLaTeX = useStore(bibtexModeStore);
-  
-  const extensions: Extension[] = [
+  const editorRef = useRef<ReactCodeMirrorRef>(null);
+
+  const extensions: Extension[] = useMemo(() => [
     bibtex({
       biblatex: isBibLaTeX,
       smartSuggest: true,
@@ -129,36 +131,58 @@ export default function BibTeXEditor({
         "mastersthesis",
       ],
     }),
-  ];
+  ], [isBibLaTeX]);
+
+  const basicSetup = useMemo(() => ({
+    lineNumbers: gutters ? true : false,
+    foldGutter: gutters ? true : false,
+    highlightActiveLineGutter: true,
+    autocompletion: true,
+    bracketMatching: true,
+    highlightActiveLine: true,
+    highlightSelectionMatches: true,
+    closeBrackets: true,
+    indentOnInput: true,
+    allowMultipleSelections: false,
+    rectangularSelection: false,
+    crosshairCursor: false,
+    closeBracketsKeymap: false,
+    completionKeymap: false,
+    foldKeymap: false,
+    lintKeymap: false,
+    searchKeymap: true,
+  }), [gutters]);
+
+  useImperativeHandle(ref, () => ({
+    getValue: () => editorRef.current?.view?.state.doc.toString() ?? value,
+    setValue: (next: string) => {
+      const view = editorRef.current?.view;
+      if (view && view.state.doc.toString() !== next) {
+        view.dispatch({
+          changes: {
+            from: 0,
+            to: view.state.doc.length,
+            insert: next,
+          },
+        });
+      }
+      onChange(next);
+    },
+  }), [onChange, value]);
 
   return (
     <CodeMirror
+      ref={editorRef}
       value={value}
       theme={[theme === "light" ? lightTheme : darkTheme, editorTheme]}
       extensions={extensions}
       readOnly={readOnly}
       placeholder={placeholder}
       autoFocus
-      basicSetup={{
-        lineNumbers: gutters ? true : false,
-        foldGutter: gutters ? true : false,
-        highlightActiveLineGutter: true,
-        autocompletion: true,
-        bracketMatching: true,
-        highlightActiveLine: true,
-        highlightSelectionMatches: true,
-        closeBrackets: true,
-        indentOnInput: true,
-        allowMultipleSelections: false,
-        rectangularSelection: false,
-        crosshairCursor: false,
-        closeBracketsKeymap: false,
-        completionKeymap: false,
-        foldKeymap: false,
-        lintKeymap: false,
-        searchKeymap: true,
-      }}
+      basicSetup={basicSetup}
       onChange={onChange}
     />
   );
-}
+});
+
+export default BibTeXEditor;

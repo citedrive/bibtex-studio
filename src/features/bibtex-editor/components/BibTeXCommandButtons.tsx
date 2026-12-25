@@ -1,21 +1,21 @@
 import React from "react";
 import { Button } from "../../../components/button/Button";
 import { formatBibTeX, escapeBibTeX, generateKeys } from "../utils/bibtexProcessing";
-type BibTeXCommandButtonsProps = {
-  value: string;
-  setValue: (newValue: string) => void;
-};
+import type { BibTeXCommandButtonsProps } from "../types";
 
 const BibTeXCommandButtons: React.FC<BibTeXCommandButtonsProps> = ({
   value,
   setValue,
+  getCurrentValue,
 }) => {
+  const currentValue = () => getCurrentValue?.() ?? value;
+
   const handleAction = (
-    action: () => string,
+    action: (entry: string) => string,
     errorMessage: string
   ) => {
     try {
-      const result = action();
+      const result = action(currentValue());
       setValue(result);
     } catch (error) {
       window.alertToast (errorMessage + " " + error, "error");
@@ -24,19 +24,19 @@ const BibTeXCommandButtons: React.FC<BibTeXCommandButtonsProps> = ({
 
   const onFormat = () =>
     handleAction(
-      () => formatBibTeX(value),
+      formatBibTeX,
       "Error while tidying BibTeX code:"
     );
 
   const onEscape = () =>
     handleAction(
-      () => escapeBibTeX(value),
+      escapeBibTeX,
       "Error while escaping special characters:"
     );
 
   const onOverwrite = () =>
     handleAction(
-      () => generateKeys(value),
+      generateKeys,
       "Error while overwriting citation keys:"
     );
 
@@ -49,4 +49,4 @@ const BibTeXCommandButtons: React.FC<BibTeXCommandButtonsProps> = ({
   );
 };
 
-export default BibTeXCommandButtons; 
+export default BibTeXCommandButtons;

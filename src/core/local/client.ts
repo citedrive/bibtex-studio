@@ -207,7 +207,7 @@ export function useQuery<T = any>(options: {
 
   const reexecute = useCallback(async () => {
     if (options.pause) return;
-    setState((current) => ({ ...current, fetching: true, error: undefined }));
+    setState((current) => ({ ...current, fetching: current.data === undefined, error: undefined }));
     try {
       const data = (await executeQuery(options.query, options.variables ?? {})) as T;
       setState({ data, fetching: false });

@@ -6,12 +6,13 @@ import type { BibTeXToolbarProps } from "../types";
 const BibTeXToolbar: React.FC<BibTeXToolbarProps> = ({
   value,
   setValue,
+  getCurrentValue,
   onSave,
   isSaving = false,
 }) => {
   return (
     <div className={styles.toolbar}>
-      <BibTeXCommandButtons value={value} setValue={setValue} />
+      <BibTeXCommandButtons value={value} setValue={setValue} getCurrentValue={getCurrentValue} />
       <Button
         primary
         label={"Save Entry"}
@@ -23,4 +24,4 @@ const BibTeXToolbar: React.FC<BibTeXToolbarProps> = ({
   );
 };
 
-export default BibTeXToolbar; 
+export default BibTeXToolbar;

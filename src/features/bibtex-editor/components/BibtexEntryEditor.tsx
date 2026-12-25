@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useRef } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useStore } from "@nanostores/react";
 import Spinner from "../../../components/spinner/Spinner";
@@ -8,7 +8,7 @@ import BibTeXHeader from "./BibTeXHeader";
 import BibTeXToolbar from "./BibTeXToolbar";
 import { useBibTeXEditor } from "../hooks/useBibTeXEditor";
 import styles from "../bibtex-editor.module.css";
-import type { BibTeXEntryEditorProps } from "../types";
+import type { BibTeXEditorHandle, BibTeXEntryEditorProps } from "../types";
 import { editorModeStore, setEditorMode } from "../../../core/stores/editorModeStore";
 
 export const BibtexEntryEditor: React.FC<BibTeXEntryEditorProps> = ({
@@ -17,6 +17,7 @@ export const BibtexEntryEditor: React.FC<BibTeXEntryEditorProps> = ({
   id,
 }) => {
   const editorMode = useStore(editorModeStore);
+  const editorRef = useRef<BibTeXEditorHandle>(null);
   const {
     editorValue,
     isFullscreen,
@@ -31,6 +32,18 @@ export const BibtexEntryEditor: React.FC<BibTeXEntryEditorProps> = ({
   const toggleMode = () => {
     setEditorMode(editorMode === 'text' ? 'form' : 'text');
   };
+  const getCurrentValue = () =>
+    editorMode === "text"
+      ? (editorRef.current?.getValue() ?? editorValue)
+      : editorValue;
+  const applyEditorValue = (next: string) => {
+    if (editorMode === "text" && editorRef.current) {
+      editorRef.current.setValue(next);
+      return;
+    }
+    setEditorValue(next);
+  };
+  const saveCurrentEntry = () => handleSave(getCurrentValue());
 
   if (error) return <p>Oh no... {error.message}</p>;
  
@@ -46,7 +59,7 @@ export const BibtexEntryEditor: React.FC<BibTeXEntryEditorProps> = ({
         onModeToggle={toggleMode}
       />
       <div className={styles.editorContainer}>
-        {fetching ? (
+        {fetching && !editorValue ? (
           <div className={styles.loadingSpinner}>
             <Spinner size="md" />
           </div>
@@ -54,6 +67,7 @@ export const BibtexEntryEditor: React.FC<BibTeXEntryEditorProps> = ({
           <>
             {editorMode === 'text' ? (
               <BibTeXEditor
+                ref={editorRef}
                 value={editorValue}
                 onChange={setEditorValue}
                 className="h-full"
@@ -66,8 +80,9 @@ export const BibtexEntryEditor: React.FC<BibTeXEntryEditorProps> = ({
             )}
             <BibTeXToolbar
               value={editorValue}
-              setValue={setEditorValue}
-              onSave={handleSave}
+              setValue={applyEditorValue}
+              getCurrentValue={getCurrentValue}
+              onSave={saveCurrentEntry}
               isSaving={isSaving}
             />
           </>
