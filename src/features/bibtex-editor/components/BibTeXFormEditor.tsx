@@ -3,7 +3,8 @@ import { Input } from '../../../components/formField/Input';
 import { Label } from '../../../components/formField/Label';
 import Select from '../../../components/select/Select';
 import { Button, IconButton } from '../../../components/button/Button';
-import { bibtexToJson, jsonToBibtexString,  getFieldsForEntryType } from '../utils';
+import { bibtexToJson, jsonToBibtexString,  getFieldsForEntryType, formatBibTeX } from '../utils';
+import type { BibTeXEntry } from '../types';
 import { useStore } from '@nanostores/react';
 import { bibtexModeStore } from '../../../core/stores/bibtexModeStore';
 
@@ -127,6 +128,17 @@ function formatName(field: NameField): string {
     return `${field.lastname}, ${field.firstname}`;
   }
   return field.lastname || field.firstname || '';
+}
+
+function normalizeParsedEntry(entry: BibTeXEntry): string {
+  return JSON.stringify(
+    Object.keys(entry)
+      .sort()
+      .reduce<Record<string, string | undefined>>((normalized, key) => {
+        normalized[key] = entry[key];
+        return normalized;
+      }, {}),
+  );
 }
 
 export default function BibTeXFormEditor({
@@ -354,7 +366,7 @@ export default function BibTeXFormEditor({
     };
 
     try {
-      return jsonToBibtexString(entry);
+      return formatBibTeX(jsonToBibtexString(entry));
     } catch {
       return '';
     }
@@ -363,23 +375,19 @@ export default function BibTeXFormEditor({
   // Update parent when form changes - but only after initialization
   useEffect(() => {
     if (!isInitialized.current || !generateBibTeX) return;
-    
-    // Check if the generated BibTeX would actually be different
+
     const parsedGenerated = bibtexToJson(generateBibTeX);
     const parsedCurrent = bibtexToJson(bibtexValue);
-    
-    // Compare the actual content (not formatting)
-    if (parsedGenerated && parsedCurrent) {
-      const generatedNormalized = JSON.stringify(parsedGenerated);
-      const currentNormalized = JSON.stringify(parsedCurrent);
-      
-      // Only update if content actually changed
-      if (generatedNormalized === currentNormalized) {
-        return;
-      }
+    const contentUnchanged =
+      parsedGenerated &&
+      parsedCurrent &&
+      normalizeParsedEntry(parsedGenerated) === normalizeParsedEntry(parsedCurrent);
+
+    if (contentUnchanged && generateBibTeX === bibtexValue) {
+      return;
     }
-    
-    // Mark that we're doing an internal update to prevent re-parsing
+
+    // Keep bibtex-tidy formatting even when only whitespace or field order changed.
     isInternalUpdate.current = true;
     onChange(generateBibTeX);
   }, [generateBibTeX, onChange, bibtexValue]);

@@ -1,4 +1,28 @@
-import { tidy } from 'bibtex-tidy';
+import * as bibtexTidy from 'bibtex-tidy';
+import type { BibTeXTidyOptions } from 'bibtex-tidy';
+
+type TidyResult = {
+  bibtex: string;
+  warnings?: { message: string }[];
+};
+
+type TidyFn = (input: string, options?: BibTeXTidyOptions) => TidyResult;
+
+type TidyModule = {
+  tidy?: TidyFn;
+  default?: TidyModule;
+};
+
+function getTidy(): TidyFn {
+  const mod = bibtexTidy as TidyModule;
+  const tidy = mod.tidy ?? mod.default?.tidy;
+  if (!tidy) {
+    throw new Error('bibtex-tidy could not be loaded.');
+  }
+  return tidy;
+}
+
+const tidy: TidyFn = (input, options) => getTidy()(input, options);
 
 // Default processing options
 const DEFAULT_FORMAT_OPTIONS = {
@@ -26,7 +50,7 @@ const AUTHOR_DATE_SHORTTITLE_TEMPLATE = '[auth][year][shorttitle]' as const;
  */
 export const processBibTeX = (
   entry: string,
-  options: Parameters<typeof tidy>[1]
+  options: BibTeXTidyOptions
 ): string => {
   try {
     const result = tidy(entry, options);
@@ -76,7 +100,7 @@ export const tidyBibTeX = formatBibTeX;
  */
 export const formatBibTeXAdvanced = (
   entry: string,
-  customOptions: Partial<Parameters<typeof tidy>[1]> = {}
+  customOptions: Partial<BibTeXTidyOptions> = {}
 ): string => {
   const options = { ...DEFAULT_FORMAT_OPTIONS, ...customOptions };
   return processBibTeX(entry, options);
