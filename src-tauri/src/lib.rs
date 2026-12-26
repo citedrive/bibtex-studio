@@ -152,6 +152,7 @@ pub fn run() {
                 .build()?;
             let integrations = SubmenuBuilder::new(app, "Integrations")
                 .item(&jabref)
+                .text("rstudio-positron", "RStudio / Positron")
                 .build()?;
             menu.append(&integrations)?;
             app.set_menu(menu)?;
@@ -163,6 +164,9 @@ pub fn run() {
             }
             "jabref-export" => {
                 let _ = app.emit("app-navigate", "/jabref/export");
+            }
+            "rstudio-positron" => {
+                let _ = app.emit("app-navigate", "/integrations/rstudio");
             }
             _ => {}
         })

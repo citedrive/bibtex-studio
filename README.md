@@ -49,6 +49,10 @@ In JabRef, enable CiteDrive under Preferences → External storages and set both
 
 Use **Import from JabRef** to choose a project and entries. Use **Import into JabRef** to send selected references to JabRef’s HTTP server, default port `23119`. In the desktop app those two commands live under **Integrations → JabRef**. On macOS that menu is in the system menu bar. On Windows and Linux it is the menu bar in the app window. The browser preview keeps the same commands in Settings.
 
+## RStudio / Positron
+
+Open **Integrations → RStudio / Positron**, choose a project, and copy the `library.bib` path or the YAML line. On Windows the displayed file path uses backslashes. The YAML value always uses forward slashes, which R Markdown and Quarto accept on Windows and macOS. Paste that line into the document header, then cite with `[@citationKey]`. The browser preview cannot show a real filesystem path.
+
 ## Design
 
 This app keeps the CiteDrive BibTeX Studio UI from `citedrive/citedrive-monorepo`. That is a legacy interface: local styles in `src/styles/`, local components, and `data-theme` on the document root. It does not import `@citedrive/storybook`, and it is not registered in the design system as `Views/bibtex-studio/*`. Other applications still follow the Storybook catalog.

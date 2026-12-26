@@ -159,6 +159,11 @@ export function Settings() {
               {"Import into JabRef"}
             </Link>
           </DropdownMenu.Item>
+          <DropdownMenu.Item asChild>
+            <Link to="/integrations/rstudio" className="list-hyperlink">
+              {"RStudio / Positron"}
+            </Link>
+          </DropdownMenu.Item>
           <DropdownSeperator />
           <DropdownMenu.Item
             className={dropdownStyles.DropdownItem}

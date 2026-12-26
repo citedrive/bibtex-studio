@@ -15,6 +15,7 @@ const Project = lazy(() => import("./views/App"));
 const Dashboard = lazy(() => import("./views/Dashboard"));
 const JabRefImport = lazy(() => import("./features/jabref/JabRefImport"));
 const JabRefExport = lazy(() => import("./features/jabref/JabRefExport"));
+const RStudioPositron = lazy(() => import("./features/integrations/RStudioPositron"));
 
 const LoadingFallback = () => (
   <div className="flex items-center justify-center h-screen">
@@ -74,6 +75,7 @@ function App() {
               <Route path="/" element={<Dashboard />} />
               <Route path="/jabref/import" element={<JabRefImport />} />
               <Route path="/jabref/export" element={<JabRefExport />} />
+              <Route path="/integrations/rstudio" element={<RStudioPositron />} />
               <Route path="/:uuid/:title" element={<Project />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
