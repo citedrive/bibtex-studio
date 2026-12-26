@@ -9,7 +9,9 @@ use tauri::menu::{Menu, SubmenuBuilder};
 use tauri::{Emitter, Manager, State};
 
 mod jabref_server;
+mod overleaf;
 use jabref_server::JabRefServer;
+use overleaf::OverleafTunnel;
 
 #[derive(Serialize)]
 struct FileStat {
@@ -125,6 +127,136 @@ fn jabref_server_stop(server: State<Mutex<JabRefServer>>) -> Result<Value, Strin
     Ok(guard.status())
 }
 
+fn overleaf_data_dir(tunnel: &State<Mutex<OverleafTunnel>>) -> Result<PathBuf, String> {
+    Ok(tunnel
+        .lock()
+        .map_err(|error| error.to_string())?
+        .data_dir()
+        .to_path_buf())
+}
+
+#[tauri::command]
+fn github_status(tunnel: State<Mutex<OverleafTunnel>>) -> Result<overleaf::GithubStatus, String> {
+    overleaf::github_status(&overleaf_data_dir(&tunnel)?)
+}
+
+#[tauri::command]
+fn github_connect_cli(tunnel: State<Mutex<OverleafTunnel>>) -> Result<overleaf::GithubStatus, String> {
+    overleaf::github_connect_cli(&overleaf_data_dir(&tunnel)?)
+}
+
+#[tauri::command]
+fn github_connect_token(
+    token: String,
+    tunnel: State<Mutex<OverleafTunnel>>,
+) -> Result<overleaf::GithubStatus, String> {
+    overleaf::github_connect_token(&overleaf_data_dir(&tunnel)?, token)
+}
+
+#[tauri::command]
+fn github_disconnect(tunnel: State<Mutex<OverleafTunnel>>) -> Result<overleaf::GithubStatus, String> {
+    overleaf::github_disconnect(&overleaf_data_dir(&tunnel)?)
+}
+
+#[tauri::command]
+fn github_device_start() -> Result<overleaf::DeviceStart, String> {
+    overleaf::github_device_start()
+}
+
+#[tauri::command]
+fn github_device_poll(
+    device_code: String,
+    tunnel: State<Mutex<OverleafTunnel>>,
+) -> Result<Value, String> {
+    overleaf::github_device_poll(&overleaf_data_dir(&tunnel)?, device_code)
+}
+
+#[tauri::command]
+fn github_list_repos(tunnel: State<Mutex<OverleafTunnel>>) -> Result<Vec<overleaf::GithubRepo>, String> {
+    overleaf::github_list_repos(&overleaf_data_dir(&tunnel)?)
+}
+
+#[tauri::command]
+fn github_create_repo(
+    name: String,
+    tunnel: State<Mutex<OverleafTunnel>>,
+) -> Result<overleaf::GithubRepo, String> {
+    overleaf::github_create_repo(&overleaf_data_dir(&tunnel)?, name)
+}
+
+#[tauri::command]
+fn github_push_bibliography(
+    project_id: String,
+    owner: String,
+    repo: String,
+    branch: String,
+    path: String,
+    bibtex: String,
+    tunnel: State<Mutex<OverleafTunnel>>,
+) -> Result<overleaf::PushResult, String> {
+    overleaf::github_push(
+        &overleaf_data_dir(&tunnel)?,
+        project_id,
+        owner,
+        repo,
+        branch,
+        path,
+        bibtex,
+    )
+}
+
+#[tauri::command]
+fn overleaf_git_push(
+    project_id: String,
+    clone_url: String,
+    token: Option<String>,
+    bibtex: String,
+    tunnel: State<Mutex<OverleafTunnel>>,
+) -> Result<overleaf::PushResult, String> {
+    overleaf::overleaf_git_push(
+        &overleaf_data_dir(&tunnel)?,
+        project_id,
+        clone_url,
+        token,
+        bibtex,
+    )
+}
+
+#[tauri::command]
+fn overleaf_tunnel_status(tunnel: State<Mutex<OverleafTunnel>>) -> Result<overleaf::TunnelStatus, String> {
+    Ok(tunnel.lock().map_err(|error| error.to_string())?.status())
+}
+
+#[tauri::command]
+fn overleaf_tunnel_start(
+    bibtex: String,
+    port: u16,
+    tunnel: State<Mutex<OverleafTunnel>>,
+) -> Result<overleaf::TunnelStatus, String> {
+    tunnel
+        .lock()
+        .map_err(|error| error.to_string())?
+        .start(bibtex, port)
+}
+
+#[tauri::command]
+fn overleaf_tunnel_update(
+    bibtex: String,
+    tunnel: State<Mutex<OverleafTunnel>>,
+) -> Result<overleaf::TunnelStatus, String> {
+    tunnel
+        .lock()
+        .map_err(|error| error.to_string())?
+        .update(bibtex)
+}
+
+#[tauri::command]
+fn overleaf_tunnel_stop(tunnel: State<Mutex<OverleafTunnel>>) -> Result<overleaf::TunnelStatus, String> {
+    let mut guard = tunnel.lock().map_err(|error| error.to_string())?;
+    guard.stop()?;
+    Ok(guard.status())
+}
+
 #[tauri::command]
 fn read_dir(path: String) -> Result<Vec<String>, String> {
     let mut names = Vec::new();
@@ -143,7 +275,8 @@ pub fn run() {
         .setup(|app| {
             let data_dir = app.path().app_data_dir().map_err(|error| error.to_string())?;
             fs::create_dir_all(&data_dir).map_err(|error| error.to_string())?;
-            app.manage(Mutex::new(JabRefServer::new(data_dir)));
+            app.manage(Mutex::new(JabRefServer::new(data_dir.clone())));
+            app.manage(Mutex::new(OverleafTunnel::new(data_dir)));
 
             let menu = Menu::default(app.handle())?;
             let jabref = SubmenuBuilder::new(app, "JabRef")
@@ -187,7 +320,21 @@ pub fn run() {
             read_dir,
             jabref_server_status,
             jabref_server_start,
-            jabref_server_stop
+            jabref_server_stop,
+            github_status,
+            github_connect_cli,
+            github_connect_token,
+            github_disconnect,
+            github_device_start,
+            github_device_poll,
+            github_list_repos,
+            github_create_repo,
+            github_push_bibliography,
+            overleaf_git_push,
+            overleaf_tunnel_status,
+            overleaf_tunnel_start,
+            overleaf_tunnel_update,
+            overleaf_tunnel_stop
         ])
         .run(tauri::generate_context!())
         .expect("error while running BibTeX Studio");

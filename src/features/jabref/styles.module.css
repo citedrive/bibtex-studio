@@ -279,3 +279,50 @@
   justify-content: flex-end;
   gap: 8px;
 }
+
+.methodGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 16px 0 8px;
+}
+
+.methodButton {
+  text-align: left;
+  padding: 10px 12px;
+  border: 1px solid var(--clr-border);
+  border-radius: var(--br-md);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.methodButton strong {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+
+.methodButton span {
+  display: block;
+  font-size: 12px;
+  color: var(--clr-text-muted, inherit);
+}
+
+.methodButtonActive {
+  border-color: var(--clr-primary-500, var(--clr-border));
+  background: color-mix(in srgb, var(--clr-primary-500, #888) 12%, transparent);
+}
+
+.buttonRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+@media (max-width: 640px) {
+  .methodGrid {
+    grid-template-columns: 1fr;
+  }
+}

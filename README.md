@@ -55,7 +55,15 @@ Open **Integrations → RStudio / Positron**, choose a project, and copy the `li
 
 ## Overleaf
 
-Open **Integrations → Overleaf**, choose a project, and download the bibliography. Upload that file in Overleaf and point the document at it. After the library changes, download and upload the file again. Overleaf’s **From External URL** command cannot fetch `127.0.0.1`, because Overleaf’s servers cannot reach this computer.
+Open **Integrations → Overleaf**, choose a project, and pick a method.
+
+- **Download and upload** works with every Overleaf plan. Download `library.bib`, upload it in Overleaf, and upload it again after the library changes.
+- **GitHub raw URL** works with free Overleaf if the repository is public. Connect GitHub, choose or create a repository, and push. In Overleaf use **From External URL** with the raw URL, then **Refresh** after later pushes.
+- **Overleaf Git** is a premium Overleaf feature. Paste the project Git URL and a Git token, then push `library.bib` into the Overleaf project.
+- **GitHub Sync** is a premium Overleaf feature. Push to the linked GitHub repository, then pull in Overleaf.
+- **Tunnel** serves the bibliography on a public URL while this computer stays on. If `cloudflared` is installed, the app can start a temporary Cloudflare URL. The JabRef server is not exposed.
+
+GitHub can be connected with the GitHub CLI login, a pasted token, or a GitHub App device login when `BIBTEX_STUDIO_GITHUB_CLIENT_ID` is set. Tokens stay in the application data directory, not in `project.json`. Overleaf’s **From External URL** command cannot fetch `127.0.0.1`, because Overleaf’s servers cannot reach this computer.
 
 ## Design
 
