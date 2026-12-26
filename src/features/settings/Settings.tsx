@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { AnimatePresence, motion } from "motion/react";
 import { IconButton } from "../../components/button/Button";
@@ -15,6 +15,7 @@ import { useStore } from "@nanostores/react";
 import { bibtexModeStore } from "../../core/stores/bibtexModeStore";
 import { loadProject, workspaceSetupRequested } from "../../core/local/store";
 import DialogContent from "../prompt-bar/components/DialogContent";
+import { JabRefServerPanel } from "../jabref/JabRefServerPanel";
 import styles from "../prompt-bar/styles.module.css";
 
 export function Settings() {
@@ -22,6 +23,7 @@ export function Settings() {
   const isBibLaTeX = useStore(bibtexModeStore);
   const { uuid } = useParams();
   const [folderOpen, setFolderOpen] = useState(false);
+  const [jabrefOpen, setJabrefOpen] = useState(false);
   const toggleBibTeXMode = () => {
     bibtexModeStore.set(!isBibLaTeX);
   };
@@ -143,6 +145,23 @@ export function Settings() {
           <DropdownSeperator />
           <DropdownMenu.Item
             className={dropdownStyles.DropdownItem}
+            onSelect={() => setJabrefOpen(true)}
+          >
+            {"JabRef bridge"}
+          </DropdownMenu.Item>
+          <DropdownMenu.Item asChild>
+            <Link to="/jabref/import" className="list-hyperlink">
+              {"Import from JabRef"}
+            </Link>
+          </DropdownMenu.Item>
+          <DropdownMenu.Item asChild>
+            <Link to="/jabref/export" className="list-hyperlink">
+              {"Import into JabRef"}
+            </Link>
+          </DropdownMenu.Item>
+          <DropdownSeperator />
+          <DropdownMenu.Item
+            className={dropdownStyles.DropdownItem}
             onSelect={() => workspaceSetupRequested.set(true)}
           >
             {"Switch workspace"}
@@ -167,6 +186,37 @@ export function Settings() {
               mode="export"
               onClose={() => setFolderOpen(false)}
             />
+          </>
+        ) : null}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {jabrefOpen ? (
+          <>
+            <motion.div
+              onClick={() => setJabrefOpen(false)}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 0.8 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className={styles.Overlay}
+              aria-hidden={true}
+            />
+            <div
+              style={{
+                position: "fixed",
+                inset: 0,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                zIndex: 40,
+                padding: 24,
+              }}
+            >
+              <div style={{ width: "min(520px, 100%)" }}>
+                <JabRefServerPanel onClose={() => setJabrefOpen(false)} />
+              </div>
+            </div>
           </>
         ) : null}
       </AnimatePresence>

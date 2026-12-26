@@ -7,11 +7,14 @@ import {
   workspaceRevision,
   workspaceSetupRequested,
 } from "./core/local/store";
+import { isTauri } from "./core/local/storage";
 import type { LoadedWorkspace } from "./core/local/types";
 import WorkspaceSetup from "./views/WorkspaceSetup";
 
 const Project = lazy(() => import("./views/App"));
 const Dashboard = lazy(() => import("./views/Dashboard"));
+const JabRefImport = lazy(() => import("./features/jabref/JabRefImport"));
+const JabRefExport = lazy(() => import("./features/jabref/JabRefExport"));
 
 const LoadingFallback = () => (
   <div className="flex items-center justify-center h-screen">
@@ -32,6 +35,26 @@ function App() {
     });
   }, [revision]);
 
+  useEffect(() => {
+    if (!isTauri()) return;
+    let cancelled = false;
+    let unlisten: (() => void) | undefined;
+    void import("@tauri-apps/api/event").then(async ({ listen }) => {
+      const stop = await listen<string>("app-navigate", (event) => {
+        window.location.hash = `#${event.payload}`;
+      });
+      if (cancelled) {
+        stop();
+      } else {
+        unlisten = stop;
+      }
+    });
+    return () => {
+      cancelled = true;
+      unlisten?.();
+    };
+  }, []);
+
   return (
     <>
       <ToastProvider />
@@ -49,6 +72,8 @@ function App() {
           <Suspense fallback={<LoadingFallback />}>
             <Routes>
               <Route path="/" element={<Dashboard />} />
+              <Route path="/jabref/import" element={<JabRefImport />} />
+              <Route path="/jabref/export" element={<JabRefExport />} />
               <Route path="/:uuid/:title" element={<Project />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>

@@ -95,6 +95,11 @@ function bump() {
   libraryRevision.set(libraryRevision.get() + 1);
 }
 
+export function refreshLibrary() {
+  clearProjectCache();
+  bump();
+}
+
 function bumpWorkspace() {
   workspaceRevision.set(workspaceRevision.get() + 1);
   bump();
