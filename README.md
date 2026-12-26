@@ -53,6 +53,10 @@ Use **Import from JabRef** to choose a project and entries. Use **Import into Ja
 
 Open **Integrations → RStudio / Positron**, choose a project, and copy the `library.bib` path or the YAML line. On Windows the displayed file path uses backslashes. The YAML value always uses forward slashes, which R Markdown and Quarto accept on Windows and macOS. Paste that line into the document header, then cite with `[@citationKey]`. The browser preview cannot show a real filesystem path.
 
+## Overleaf
+
+Open **Integrations → Overleaf**, choose a project, and download the bibliography. Upload that file in Overleaf and point the document at it. After the library changes, download and upload the file again. Overleaf’s **From External URL** command cannot fetch `127.0.0.1`, because Overleaf’s servers cannot reach this computer.
+
 ## Design
 
 This app keeps the CiteDrive BibTeX Studio UI from `citedrive/citedrive-monorepo`. That is a legacy interface: local styles in `src/styles/`, local components, and `data-theme` on the document root. It does not import `@citedrive/storybook`, and it is not registered in the design system as `Views/bibtex-studio/*`. Other applications still follow the Storybook catalog.

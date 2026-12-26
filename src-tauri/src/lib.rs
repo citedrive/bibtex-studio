@@ -153,6 +153,7 @@ pub fn run() {
             let integrations = SubmenuBuilder::new(app, "Integrations")
                 .item(&jabref)
                 .text("rstudio-positron", "RStudio / Positron")
+                .text("overleaf", "Overleaf")
                 .build()?;
             menu.append(&integrations)?;
             app.set_menu(menu)?;
@@ -167,6 +168,9 @@ pub fn run() {
             }
             "rstudio-positron" => {
                 let _ = app.emit("app-navigate", "/integrations/rstudio");
+            }
+            "overleaf" => {
+                let _ = app.emit("app-navigate", "/integrations/overleaf");
             }
             _ => {}
         })

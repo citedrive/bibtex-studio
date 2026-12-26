@@ -164,6 +164,11 @@ export function Settings() {
               {"RStudio / Positron"}
             </Link>
           </DropdownMenu.Item>
+          <DropdownMenu.Item asChild>
+            <Link to="/integrations/overleaf" className="list-hyperlink">
+              {"Overleaf"}
+            </Link>
+          </DropdownMenu.Item>
           <DropdownSeperator />
           <DropdownMenu.Item
             className={dropdownStyles.DropdownItem}
