@@ -8,10 +8,19 @@ const cargoMatch = readFileSync("src-tauri/Cargo.toml", "utf8").match(
   /^version = "([^"]+)"/m,
 );
 const cargoVersion = cargoMatch?.[1];
+const wixVersion = JSON.parse(readFileSync("src-tauri/tauri.conf.json", "utf8"))
+  .bundle?.windows?.wix?.version;
 
 if (packageVersion !== tauriVersion || cargoVersion !== tauriVersion) {
   console.error(
     `Version mismatch: tauri=${tauriVersion} package=${packageVersion} cargo=${cargoVersion}`,
+  );
+  process.exit(1);
+}
+
+if (typeof wixVersion !== "string" || !/^\d+\.\d+\.\d+(\.\d+)?$/.test(wixVersion)) {
+  console.error(
+    `MSI version must be numeric major.minor.patch or major.minor.patch.build, got ${wixVersion}`,
   );
   process.exit(1);
 }

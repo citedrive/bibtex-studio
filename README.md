@@ -47,7 +47,7 @@ Desktop builds for macOS, Linux, and Windows are published as GitHub Releases.
 Keep the same version in `package.json`, `src-tauri/tauri.conf.json`, and `src-tauri/Cargo.toml`. Push a tag that matches that version, for example `v0.1.0-alpha.1`. The release workflow then builds:
 
 - macOS Apple Silicon and Intel `.dmg`
-- Windows `.msi` and setup `.exe`
+- Windows `.msi` and setup `.exe`. The MSI uses the numeric WiX version in `src-tauri/tauri.conf.json`, because Windows installers cannot use a pre-release label such as `alpha.1`.
 - Linux `.AppImage` and `.deb`
 
 The workflow creates a draft release. Review the files, then publish the draft. Pull requests run the same desktop builds without publishing a release. Those pull request artifacts expire after 7 days. A merge to `main` does not start a desktop build.
