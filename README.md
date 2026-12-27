@@ -40,6 +40,20 @@ pnpm tauri:dev
 pnpm tauri:build
 ```
 
+## Releases
+
+Desktop builds for macOS, Linux, and Windows are published as GitHub Releases.
+
+Keep the same version in `package.json`, `src-tauri/tauri.conf.json`, and `src-tauri/Cargo.toml`. Push a tag that matches that version, for example `v0.1.0-alpha.1`. The release workflow then builds:
+
+- macOS Apple Silicon and Intel `.dmg`
+- Windows `.msi` and setup `.exe`
+- Linux `.AppImage` and `.deb`
+
+The workflow creates a draft release. Review the files, then publish the draft. Pull requests run the same desktop builds without publishing a release. Those pull request artifacts expire after 7 days. A merge to `main` does not start a desktop build.
+
+This alpha is not signed with an Apple Developer ID or a Windows code-signing certificate. macOS uses an ad-hoc signature. If Gatekeeper blocks the app, allow it in Privacy & Security. Windows SmartScreen may warn until a signing certificate is added.
+
 ## JabRef
 
 Open **Settings → JabRef bridge**, choose a port, and start the local server. The default port is `23120`. The server listens only on `127.0.0.1`.
