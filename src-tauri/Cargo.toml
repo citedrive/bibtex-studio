@@ -2,7 +2,8 @@
 name = "bibtex-studio"
 version = "0.1.0-alpha.1"
 description = "Offline BibTeX Studio"
-authors = ["CiteDrive"]
+authors = ["CiteDrive INC", "Gareth Bilaney", "Derek Edwards", "Wolf Kirchhof"]
+license = "MIT"
 edition = "2021"
 
 [lib]
