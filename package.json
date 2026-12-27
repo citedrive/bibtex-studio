@@ -2,6 +2,12 @@
   "name": "@citedrive/bibtex-studio",
   "private": true,
   "license": "MIT",
+  "author": "CiteDrive INC",
+  "contributors": [
+    "Gareth Bilaney",
+    "Derek Edwards",
+    "Wolf Kirchhof"
+  ],
   "version": "0.1.0-alpha.1",
   "type": "module",
   "packageManager": "pnpm@12.29.0",

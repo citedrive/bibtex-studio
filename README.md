@@ -82,6 +82,10 @@ GitHub can be connected with the GitHub CLI login, a pasted token, or a GitHub A
 
 This app keeps the CiteDrive BibTeX Studio UI from the web version. That is a legacy interface: local styles in `src/styles/`, local components, and `data-theme` on the document root. It does not import `@citedrive/storybook`, and it is not registered in the design system as `Views/bibtex-studio/*`. Other applications still follow the Storybook catalog.
 
+## Authors
+
+BibTeX Studio is by CiteDrive INC, Gareth Bilaney, Derek Edwards, and Wolf Kirchhof.
+
 ## Tickets
 
 Tickets for this application, when there are any, belong in `work/`.
