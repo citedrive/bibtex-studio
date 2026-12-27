@@ -1,0 +1,148 @@
+/* BibTeX Editor Container */
+.bibtexEditor {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: var(--clr-background-medium);
+  border-radius: var(--br-lg);
+  box-shadow: var(--shadow);
+}
+
+/* Header Styles */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--clr-border);
+}
+
+.headerTitle {
+  margin: 0;
+  font-size: var(--16px);
+  font-weight: 600;
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-4);
+}
+
+/* Editor Container */
+.editorContainer {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  background-color: var(--clr-background-dark);
+  & > div:first-child {
+   margin: 24px;
+  }
+}
+
+/* Loading Spinner */
+.loadingSpinner {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+/* Toolbar */
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 16px;
+  background-color: var(--clr-background-medium);
+}
+
+.commandButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-4);
+}
+
+/* Fullscreen Overlay */
+.fullscreenOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: var(--z-index-overlay);
+}
+
+.fullscreenContainer {
+  position: fixed;
+  top: 50%;
+  right: 50%;
+  transform: translate(50%, -50%);
+  z-index: var(--z-index-modal);
+}
+
+.fullscreenEditor {
+  width: 50vw;
+  height: 50vw;
+  border-radius: var(--br-lg);
+  position: relative;
+  overflow-y: auto;
+  background-color: var(--clr-background-medium);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction:column;
+}
+
+/* Sidebar Editor */
+.sidebarEditor {
+  flex: 0 0 50%;
+  display: flex;
+  flex-direction: column;
+  max-width: 50%;
+  position: relative;
+  overflow-y: auto;
+  border-left: 1px solid var(--clr-border);
+  border-top-left-radius: var(--br-lg);
+  background-color: var(--clr-background-medium);
+  box-shadow: var(--shadow);
+  /* padding: 16px; */
+}
+
+/* CodeMirror Customization */
+.codeMirror {
+  height: 100%;
+  font-size: 14px;
+}
+
+.codeMirror :global(.cm-editor) {
+  height: 100%;
+}
+
+.codeMirror :global(.cm-scroller) {
+  font-family: "Monaco", "Menlo", "Ubuntu Mono", monospace;
+}
+
+/* Overlay the editor when the list beside it would be too narrow. */
+@container references (max-width: 900px) {
+  .sidebarEditor {
+    position: absolute;
+    inset: 0;
+    flex: none;
+    width: 100%;
+    max-width: 100%;
+    z-index: var(--z-index-dropdown);
+    border-top-left-radius: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .fullscreenEditor {
+    width: 90vw;
+    height: 90vh;
+  }
+}

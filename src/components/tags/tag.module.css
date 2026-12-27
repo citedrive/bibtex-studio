@@ -1,0 +1,49 @@
+.Tag {
+  user-select: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: var(--12px);
+  line-height: 1;
+  font-weight: 500;
+  padding: 5px 6px;
+  border-radius: var(--br-md);
+  width: fit-content;
+  box-shadow: var(--shadow);
+}
+
+.TypeTag {
+  font-weight: 600;
+  display: inline-grid;
+  place-items: center;
+  padding: 2px 8px;
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+}
+
+.--owner {
+  background-color: #d7fbd7;
+  color: #074a08;
+}
+
+.--editor {
+  background-color: #ffe2c9;
+  color: #684b31;
+}
+
+.--viewer {
+  background-color: #eee;
+  color: rgb(76, 76, 76);
+}
+
+.--article {
+  background-color: var(--clr-article-background);
+  color: var(--clr-article-text);
+  border: 1px solid var(--clr-article-text);
+}
+
+.--book {
+  background-color: var(--clr-book-background);
+  color: var(--clr-book-text);
+  border: 1px solid var(--clr-book-text);
+}

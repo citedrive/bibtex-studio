@@ -1,0 +1,56 @@
+.circle {
+  height: 96px;
+  width: 96px;
+  border-radius: 50%;
+  background: #21201c;
+}
+
+.orbitingCircle {
+  width: 32px;
+  height: 32px;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #fad757;
+  transform: translate(-50%, -50%) rotate(90deg);
+  animation: orbit 6s linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes orbit {
+  from {
+    transform: translate(-50%, -50%) rotateY(0deg) translateZ(72px)
+      rotateY(360deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotateY(360deg) translateZ(72px)
+      rotateY(0deg);
+  }
+}
+
+.clip {
+  height: 250px;
+  width: 250px;
+  background: #21201c;
+  clip-path: circle(50% at 50% 50%);
+}
+
+.inset {
+  height: 250px;
+  width: 400px;
+  background: #21201c;
+  clip-path: inset(0px 0px 50% 0px);
+}
+
+.floatingBar {
+  position: absolute;
+  bottom: 24px;
+  min-width: 300px;
+  background: #999999;
+  border-radius: 8px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}

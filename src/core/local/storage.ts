@@ -1,0 +1,177 @@
+import { invoke } from "@tauri-apps/api/core";
+import { open } from "@tauri-apps/plugin-dialog";
+
+const BROWSER_ROOT = "bibtex-studio-browser";
+
+export function isTauri(): boolean {
+  return typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+}
+
+function browserKey(path: string): string {
+  return `${BROWSER_ROOT}:${path}`;
+}
+
+function browserIndex(): string[] {
+  const raw = localStorage.getItem(`${BROWSER_ROOT}:index`);
+  return raw ? (JSON.parse(raw) as string[]) : [];
+}
+
+function writeBrowserIndex(paths: string[]) {
+  localStorage.setItem(`${BROWSER_ROOT}:index`, JSON.stringify(paths));
+}
+
+async function pickNativeFolder(): Promise<string | null> {
+  const selected = await open({
+    directory: true,
+    multiple: false,
+  });
+  return typeof selected === "string" ? selected : null;
+}
+
+export async function pickDirectory(): Promise<string | null> {
+  if (isTauri()) {
+    return pickNativeFolder();
+  }
+  const name = window.prompt("Parent folder name", "CiteDrive");
+  return name?.trim() ? `browser://${name.trim()}` : null;
+}
+
+export async function pickProjectFolder(): Promise<string | null> {
+  if (isTauri()) {
+    return pickNativeFolder();
+  }
+  const path = window.prompt("Existing workspace folder", "browser://CiteDrive/Workspace");
+  return path?.trim() || null;
+}
+
+export async function appDataDir(): Promise<string> {
+  if (isTauri()) {
+    return invoke<string>("app_data_dir");
+  }
+  return "browser://app-data";
+}
+
+export async function joinPath(...parts: string[]): Promise<string> {
+  if (isTauri()) {
+    return invoke<string>("join_path", { parts });
+  }
+  return parts
+    .map((part, index) => (index === 0 ? part.replace(/\/$/, "") : part.replace(/^\/|\/$/g, "")))
+    .join("/");
+}
+
+export type FileStat = {
+  modifiedMs: number;
+  size: number;
+};
+
+function browserStamp(contents: string): FileStat {
+  let hash = 2166136261;
+  for (let index = 0; index < contents.length; index += 1) {
+    hash ^= contents.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return { modifiedMs: hash >>> 0, size: contents.length };
+}
+
+export async function statFile(path: string): Promise<FileStat | null> {
+  if (isTauri()) {
+    try {
+      const stat = await invoke<{ modified_ms: number; size: number }>("path_stat", { path });
+      return { modifiedMs: stat.modified_ms, size: stat.size };
+    } catch {
+      return null;
+    }
+  }
+  const value = localStorage.getItem(browserKey(path));
+  return value === null ? null : browserStamp(value);
+}
+
+export async function exists(path: string): Promise<boolean> {
+  if (isTauri()) {
+    return invoke<boolean>("path_exists", { path });
+  }
+  if (localStorage.getItem(browserKey(path)) !== null) return true;
+  return browserIndex().some((entry) => entry === path || entry.startsWith(`${path}/`));
+}
+
+export async function mkdir(path: string): Promise<void> {
+  if (isTauri()) {
+    await invoke("create_dir", { path });
+    return;
+  }
+  const paths = browserIndex();
+  if (!paths.includes(path)) {
+    paths.push(path);
+    writeBrowserIndex(paths);
+  }
+}
+
+export async function readText(path: string): Promise<string> {
+  if (isTauri()) {
+    return invoke<string>("read_text", { path });
+  }
+  const value = localStorage.getItem(browserKey(path));
+  if (value === null) {
+    throw new Error(`File not found: ${path}`);
+  }
+  return value;
+}
+
+export async function writeText(path: string, contents: string): Promise<void> {
+  if (isTauri()) {
+    await invoke("write_text", { path, contents });
+    return;
+  }
+  localStorage.setItem(browserKey(path), contents);
+  const paths = browserIndex();
+  if (!paths.includes(path)) {
+    paths.push(path);
+    writeBrowserIndex(paths);
+  }
+}
+
+export async function removeDir(path: string): Promise<void> {
+  if (isTauri()) {
+    await invoke("remove_dir", { path });
+    return;
+  }
+  const prefix = `${path}/`;
+  for (const entry of browserIndex()) {
+    if (entry === path || entry.startsWith(prefix)) {
+      localStorage.removeItem(browserKey(entry));
+    }
+  }
+  writeBrowserIndex(browserIndex().filter((entry) => entry !== path && !entry.startsWith(prefix)));
+}
+
+export async function copyDir(from: string, to: string): Promise<void> {
+  if (isTauri()) {
+    await invoke("copy_dir", { from, to });
+    return;
+  }
+  await mkdir(to);
+  const prefix = `${from}/`;
+  for (const entry of browserIndex()) {
+    if (entry === from || entry.startsWith(prefix)) {
+      const next = entry === from ? to : `${to}/${entry.slice(prefix.length)}`;
+      const value = localStorage.getItem(browserKey(entry));
+      if (value !== null) {
+        await writeText(next, value);
+      } else {
+        await mkdir(next);
+      }
+    }
+  }
+}
+
+export async function readDir(path: string): Promise<string[]> {
+  if (isTauri()) {
+    return invoke<string[]>("read_dir", { path });
+  }
+  const prefix = `${path}/`;
+  return browserIndex()
+    .filter((entry) => entry.startsWith(prefix))
+    .map((entry) => entry.slice(prefix.length).split("/")[0])
+    .filter((name, index, all) => all.indexOf(name) === index);
+}

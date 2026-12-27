@@ -1,0 +1,193 @@
+/* @import "@radix-ui/colors/sand.css"; */
+
+:root {
+  /* Accent colors */
+
+  --clr-highlight-background: hsl();
+  --clr-highlight-heading: hsl();
+  --clr-highlight-text-base: hsl();
+
+  --clr-error-background: hsl(356, 79%, 48%);
+  --clr-error-text-heading: hsl();
+  --clr-error-text-base: hsl();
+
+  --clr-warning-background: hsl(357, 100%, 51.7%);
+  --clr-warning-text-heading: hsl();
+  --clr-warning-text-base: hsl();
+
+  /* todo: bitte schauen, Alex */
+  --clr-success-background: hsl(114, 67%, 44%);
+  --clr-success-text-heading: hsl();
+  --clr-success-text-base: hsl();
+
+  --clr-article-background: rgb(200, 229, 255);
+  --clr-article-text: rgb(20, 39, 149);
+  --clr-book-background: rgb(199, 242, 220);
+  --clr-book-text: rgb(25, 51, 42);
+}
+
+:root {
+  --background: var(--clr-page-background);
+  --text-color: var(--clr-text-base);
+  --color: var(--clr-text-base);
+  --highlight-color: var(--clr-text-base);
+  --focus-color: var(--clr-primary-hover);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  /* --background: var(--sand-6);
+  --card-background: var(--sand-3);
+  --background-3: white;
+  --text-color: var(--sand-11);
+  --text-color-accent: var(--sand-10);
+  --accent-color: var(--sand-9);
+  --button-background-color: var(--sand-2);
+  --border-color: var(--sand-7);
+  --border-color: white; */
+
+  --clr-page-background: hsl(240, 90%, 98%);
+  --clr-page-background: hsl(240, 36%, 95.1%);
+  --clr-page-background: hsl(240, 13.3%, 94.1%);
+
+  /* Greys */
+
+  --clr-text-heading: hsl(180, 3%, 11%); /* headings and labels */
+  --clr-text-base: hsl(180, 3%, 11%); /* darkest */
+  --clr-text-muted: hsl(180, 4%, 30%);
+  --clr-text-secondary: hsl(180, 4%, 30%);
+  --clr-checked: hsl();
+  --clr-border: hsl(231, 8%, 56%);
+
+  /* not happy with the naming here */
+
+  --clr-background-light: hsl(0, 0%, 100%);
+  --clr-background-medium: hsl(240, 20%, 99%);
+  --clr-background-dark: hsla(0, 0%, 97%, 1.00);
+
+  /* Primary color(s) */
+
+  --clr-tag-bg: hsl(180, 25%, 95.3%);
+
+  --clr-primary-text-base: hsl(175, 75%, 10%); /* darkest */
+  --clr-primary-hover: hsl(175, 88%, 51.2%); /* light */
+  --clr-primary-hover-text: hsl(176, 83%, 7%);
+  --clr-primary-hover-light: hsl(180, 6%, 52%);
+  --clr-hover-text: hsl(180, 3%, 11%);
+  --clr-control-selected: hsl(180, 10%, 52%);
+  --clr-switch-background: hsl(231, 8%, 46%);
+  --clr-switch-background-checked: hsl(175, 70%, 32%);
+  --clr-switch-thumb: hsl(0, 0%, 100%);
+  --clr-switch-thumb-checked: hsl(0, 0%, 100%);
+  --clr-primary-background: hsl(
+    175,
+    70%,
+    50%
+  ); /* medium - button background etc. */
+
+  /* --clr-marked */
+  /* --clr-background: hsl(); */
+
+  --clr-primary-focus: hsl();
+
+  --shadow: 0 4px 12px #0000001a;
+  --scroll-shadow: 0 12px 12px #0000001a;
+
+  --editor-entry-type: #d19a66;
+  --editor-citation-key: #98c379;
+  --editor-field: #61afef;
+  --editor-value: #e06c75;
+
+  --editor-entry-type: #d19a66;
+  --editor-citation-key: #98c379;
+  --editor-field: #61afef;
+  --editor-value: #e06c75;
+
+  --editor-entry-type: #2733d7;
+  --editor-citation-key: #8f8111;
+
+  --editor-field: #145277;
+  --editor-value: var(--clr-text-base);
+
+  --editor-hover: hsla(240, 8%, 83%, 1.00);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  /* --background: var(--sand-12);
+  --card-background: var(--sand-11);
+  --background-3: var(--sand-10);
+  --text-color: var(--sand-2);
+  --text-color-accent: var(--sand-4);
+  --accent-color: var(--sand-10);
+  --button-background-color: var(--sand-2);
+  --border-color: var(--sand-10); */
+
+  --clr-page-background: hsl(180, 2%, 14%);
+  --clr-page-background: hsl(180, 14.7%, 14.7%);
+  --clr-page-background: hsl(180, 5%, 12%);
+  /* Greys */
+
+  --clr-text-heading: #fff; /* headings and labels */
+  --clr-text-base: hsl(180, 23%, 93%); /* lightest */
+  --clr-text-muted: hsl(180, 14%, 86%);
+  --clr-text-secondary: hsl(180, 14%, 86%);
+  --clr-checked: hsl();
+  --clr-border: hsl(240, 2%, 72%);
+
+  --clr-background-light: hsl(180, 4.2%, 37.6%);
+  --clr-background-medium: hsl(180, 5.2%, 22.7%);
+  --clr-background-dark: hsl(180, 5.2%, 19%);
+
+  --clr-tag-bg: hsl(180, 5.1%, 15.3%);
+  /* Primary color(s) */
+  /* --clr-border:  hsl(212, 6.00%, 50.80%); */
+  
+  --clr-primary-text-base: hsl(175, 75%, 10%); /* darkest */
+  --clr-primary-hover: hsl(175, 88%, 51.2%); /* lightest */
+  --clr-primary-hover-light: hsl(175, 70%, 50%);
+  --clr-hover-text: hsl(175, 75%, 10%);
+  --clr-control-selected: hsl(180, 8%, 72%);
+  --clr-switch-background: hsl(180, 4%, 74%);
+  --clr-switch-background-checked: hsl(175, 70%, 50%);
+  --clr-switch-thumb: hsl(180, 5%, 12%);
+  --clr-switch-thumb-checked: hsl(175, 75%, 10%);
+  --clr-primary-hover-text: hsl(176, 83%, 7%);
+  --clr-primary-background: hsl(
+    175,
+    70%,
+    50%
+  ); /* medium - button background etc. */
+
+    /* --clr-marked */
+  --clr-error-text: hsl(356, 97%, 76%);
+  --shadow: 0 2px 20px rgba(188, 212, 210, 0.1);
+  --scroll-shadow: 0 12px 12px rgba(188, 212, 210, 0.1);
+
+  /* Editor styles */
+
+  --editor-entry-type: #b9beff;
+  --editor-citation-key: #ffd78c;
+  --editor-field: #9fe4e8;
+  --editor-value: #f5f5c9;
+
+  --editor-hover: hsla(180, 5%, 17%, 1.00);
+
+  --editor-cursor: #b9beff;
+  --editor-placeholder: hsl(180, 14%, 86%);
+  --editor-activeLine: var(--clr-background-light);
+}
+
+/* Utility classes */
+
+.bg-page {
+  background-color: var(--clr-page-background);
+}
+
+.bg-main {
+  background-color: var(--clr-background);
+}
+
+.text-muted {
+  color: var(--clr-text-muted);
+}

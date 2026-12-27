@@ -1,0 +1,86 @@
+.react-select-container {
+  flex: 1;
+  max-width: 600px;
+  background-color: var(--clr-background-light);
+  border-radius: 8px;
+  padding: 2px;
+  border: 1px solid var(--clr-border);
+}
+
+.react-select__placeholder {
+  padding: 0 8px;
+  font-size: var(--14px);
+  color: var(--clr-text-muted);
+}
+
+.react-select-container:focus-within {
+  box-shadow: 0 0 0 2px var(--clr-primary-hover);
+  outline-color: transparent;
+  outline-width: 2px;
+  outline-style: dotted;
+}
+
+.react-select__value-container {
+  font-size: var(--12px);
+  gap: 4px;
+}
+
+.react-select__control {
+  min-height: 34px!important;
+  max-height: fit-content;
+}
+
+.react-select__input:focus-visible {
+  outline: 1px solid transparent !important;
+  box-shadow: none !important;
+}
+
+.react-select__menu {
+  margin-top: 8px;
+  background-color: var(--clr-background-light);
+  padding: 4px;
+  top: 100%;
+  position: absolute;
+  width: 100%;
+  z-index: 1;
+  box-sizing: border-box;
+  left: 0;
+  border-radius: var(--br-md);
+}
+
+.react-select__menu-list {
+}
+
+.react-select__option {
+  height: 32px;
+  display: flex !important;
+  align-items: center;
+  font-size: var(--14px) !important;
+  padding: 10px;
+  border-radius: var(--br-md);
+}
+
+.react-select__option:hover {
+  background: var(--clr-primary-hover-light);
+  color: var(--clr-hover-text);
+}
+
+.react-select__clear-indicator {
+  border: 1px solid var(--clr-border);
+  width: 32px;
+  height: 32px;
+  display: grid !important;
+  place-items: center;
+  border-radius: var(--br-md);
+  &:hover {
+    background-color: var(--clr-primary-hover-light);
+    color: var(--clr-hover-text);
+  }
+}
+
+.react-select__dropdown-indicator {
+  width: 32px;
+  height: 32px;
+  display: grid !important;
+  place-items: center;
+}

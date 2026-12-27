@@ -1,0 +1,91 @@
+# BibTeX Studio
+
+Offline Tauri app for local BibTeX libraries. The dashboard and project screens are based on the CiteDrive BibTeX Studio web version.
+
+Accounts, collaboration, billing, and share links are not part of this app. References can be added from the project header with **+ Add Reference**: Manual Entry, Search Crossref (title, author, or DOI), or Import BibTeX. Crossref search needs a network connection.
+
+## Workspace
+
+A CiteDrive Workspace is the root folder for every project:
+
+```text
+Research/
+  workspace.json
+  Thesis/
+    project.json
+    library.bib
+    snapshots/
+      <state-id>/
+        project.json
+        library.bib
+```
+
+`workspace.json` stores the workspace id, name, and creation time. Each project folder still holds `project.json`, `library.bib`, and `snapshots/`.
+
+On first launch, or when the saved path is missing or invalid, the app shows a setup screen with **Create Workspace** and **Open Workspace**. The chosen path is stored in the application data directory as `workspace-pointer.json` and loaded automatically on later launches.
+
+## Run
+
+This application requires pnpm 12 or newer. The desktop build also needs Rust.
+
+```bash
+pnpm install
+pnpm start
+```
+
+The Vite preview is at `http://localhost:1420`. In the browser preview, project files stay in local storage.
+
+```bash
+pnpm tauri:dev
+pnpm tauri:build
+```
+
+## Releases
+
+Desktop builds for macOS, Linux, and Windows are published as GitHub Releases.
+
+Keep the same version in `package.json`, `src-tauri/tauri.conf.json`, and `src-tauri/Cargo.toml`. Push a tag that matches that version, for example `v0.1.0-alpha.1`. The release workflow then builds:
+
+- macOS Apple Silicon and Intel `.dmg`
+- Windows `.msi` and setup `.exe`. The MSI uses the numeric WiX version in `src-tauri/tauri.conf.json`, because Windows installers cannot use a pre-release label such as `alpha.1`.
+- Linux `.AppImage` and `.deb`
+
+The workflow creates a draft release. Review the files, then publish the draft. Pull requests run the same desktop builds without publishing a release. Those pull request artifacts expire after 7 days. A merge to `main` does not start a desktop build.
+
+This alpha is not signed with an Apple Developer ID or a Windows code-signing certificate. macOS uses an ad-hoc signature. If Gatekeeper blocks the app, allow it in Privacy & Security. Windows SmartScreen may warn until a signing certificate is added.
+
+## JabRef
+
+Open **Settings → JabRef bridge**, choose a port, and start the local server. The default port is `23120`. The server listens only on `127.0.0.1`.
+
+In JabRef, enable CiteDrive under Preferences → External storages and set both **Server address** and **Web address** to `http://127.0.0.1:23120/`, or to the port you started. JabRef still runs its local OAuth callback, so its HTTP server must be on. The first push opens a short local approval redirect, then BibTeX Studio stages the upload.
+
+Use **Import from JabRef** to choose a project and entries. Use **Import into JabRef** to send selected references to JabRef’s HTTP server, default port `23119`. In the desktop app those two commands live under **Integrations → JabRef**. On macOS that menu is in the system menu bar. On Windows and Linux it is the menu bar in the app window. The browser preview keeps the same commands in Settings.
+
+## RStudio / Positron
+
+Open **Integrations → RStudio / Positron**, choose a project, and copy the `library.bib` path or the YAML line. On Windows the displayed file path uses backslashes. The YAML value always uses forward slashes, which R Markdown and Quarto accept on Windows and macOS. Paste that line into the document header, then cite with `[@citationKey]`. The browser preview cannot show a real filesystem path.
+
+## Overleaf
+
+Open **Integrations → Overleaf**, choose a project, and pick a method.
+
+- **Download and upload** works with every Overleaf plan. Download `library.bib`, upload it in Overleaf, and upload it again after the library changes.
+- **GitHub raw URL** works with free Overleaf if the repository is public. Connect GitHub, choose or create a repository, and push. In Overleaf use **From External URL** with the raw URL, then **Refresh** after later pushes.
+- **Overleaf Git** is a premium Overleaf feature. Paste the project Git URL and a Git token, then push `library.bib` into the Overleaf project.
+- **GitHub Sync** is a premium Overleaf feature. Push to the linked GitHub repository, then pull in Overleaf.
+- **Tunnel** serves the bibliography on a public URL while this computer stays on. If `cloudflared` is installed, the app can start a temporary Cloudflare URL. The JabRef server is not exposed.
+
+GitHub can be connected with the GitHub CLI login, a pasted token, or a GitHub App device login when `BIBTEX_STUDIO_GITHUB_CLIENT_ID` is set. Tokens stay in the application data directory, not in `project.json`. Overleaf’s **From External URL** command cannot fetch `127.0.0.1`, because Overleaf’s servers cannot reach this computer.
+
+## Design
+
+This app keeps the CiteDrive BibTeX Studio UI from the web version. That is a legacy interface: local styles in `src/styles/`, local components, and `data-theme` on the document root. It does not import `@citedrive/storybook`, and it is not registered in the design system as `Views/bibtex-studio/*`. Other applications still follow the Storybook catalog.
+
+## Authors
+
+BibTeX Studio is by CiteDrive INC, Gareth Bilaney, Derek Edwards, and Wolf Kirchhof.
+
+## Tickets
+
+Tickets for this application, when there are any, belong in `work/`.

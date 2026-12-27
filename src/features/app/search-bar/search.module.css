@@ -1,0 +1,51 @@
+.Searchbar {
+  height: 40px;
+  min-width: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  padding: 0 3px 0 3px;
+  gap: 2px;
+
+  background-color: var(--clr-background-light);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--br-md);
+  &:focus-within {
+    outline: 2px solid var(--clr-primary-hover);
+  }
+  & form {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    & input {
+      order: 2;
+      width: 100%;
+      border: none;
+      height: 38px;
+      padding: 0 0 0 8px;
+      background-color: inherit;
+      color: var(--clr-text-base);
+      &:focus {
+        outline: none;
+        box-shadow: none;
+      }
+      &:focus-visible {
+        outline: none;
+        box-shadow: none;
+      }
+    }
+    & .SearchButton {
+      border: none;
+      background-color: inherit;
+      width: 32px;
+      height: 32px;
+      order: 1;
+      display: grid;
+      place-items: center;
+    }
+  }
+
+  & > span {
+    flex-shrink: 0;
+  }
+}
