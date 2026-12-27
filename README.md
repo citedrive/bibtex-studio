@@ -29,7 +29,6 @@ On first launch, or when the saved path is missing or invalid, the app shows a s
 This application requires pnpm 12 or newer. The desktop build also needs Rust.
 
 ```bash
-cd apps/bibtex-studio
 pnpm install
 pnpm start
 ```
@@ -71,4 +70,4 @@ This app keeps the CiteDrive BibTeX Studio UI from `citedrive/citedrive-monorepo
 
 ## Tickets
 
-Tickets for this application, when there are any, belong in `apps/bibtex-studio/work/`.
+Tickets for this application, when there are any, belong in `work/`.
