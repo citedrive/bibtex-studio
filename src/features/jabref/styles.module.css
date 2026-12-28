@@ -1,7 +1,6 @@
 .page {
   box-sizing: border-box;
-  height: 100vh;
-  height: 100dvh;
+  height: 100%;
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
