@@ -1,6 +1,6 @@
 [package]
 name = "bibtex-studio"
-version = "0.1.0-alpha.1"
+version = "0.1.0-alpha.2"
 description = "Offline BibTeX Studio"
 authors = ["CiteDrive INC", "Gareth Bilaney", "Derek Edwards", "Wolf Kirchhof"]
 license = "MIT"

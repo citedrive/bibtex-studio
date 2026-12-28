@@ -75,12 +75,26 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           tagName: v__VERSION__
-          releaseName: BibTeX Studio v__VERSION__
+          releaseName: BibTeX Studio v__VERSION__ — offline BibTeX libraries from CiteDrive
           updaterJsonPreferNsis: true
           releaseBody: |
-            Desktop builds for macOS, Linux, and Windows.
+            BibTeX Studio v__VERSION__ is the offline desktop app from [CiteDrive](https://citedrive.com), the BibTeX-first reference manager for Overleaf, RStudio, Quarto, and Typst.
+
+            This release checks [GitHub Releases](https://github.com/citedrive/bibtex-studio/releases) for a newer version, shows a message in the app, and installs the signed update automatically.
+
+            CiteDrive keeps project libraries as `.bib` files and connects them to editors with a live bibliography URL. Learn more at [https://citedrive.com](https://citedrive.com).
+
+            Desktop builds:
+            - macOS Apple Silicon and Intel `.dmg`
+            - Windows `.msi` and setup `.exe`
+            - Linux `.AppImage` and `.deb`
+
+            Install this build once by hand. Later releases can update automatically.
 
             This alpha is not signed with an Apple Developer ID or a Windows code-signing certificate. macOS uses an ad-hoc signature. If Gatekeeper blocks the app, allow it in Privacy & Security. Windows SmartScreen may warn until a signing certificate is added.
+
+            Authors: CiteDrive INC, Gareth Bilaney, Derek Edwards, and Wolf Kirchhof.
+            License: MIT.
           releaseDraft: true
           prerelease: true
           args: ${{ matrix.args }}
