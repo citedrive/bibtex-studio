@@ -10,8 +10,10 @@ use tauri::{Emitter, Manager, State};
 
 mod jabref_server;
 mod overleaf;
+mod updater;
 use jabref_server::JabRefServer;
 use overleaf::OverleafTunnel;
+use updater::PendingUpdate;
 
 #[derive(Serialize)]
 struct FileStat {
@@ -272,7 +274,15 @@ fn read_dir(path: String) -> Result<Vec<String>, String> {
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_process::init())
         .setup(|app| {
+            #[cfg(desktop)]
+            {
+                app.handle()
+                    .plugin(tauri_plugin_updater::Builder::new().build())?;
+                app.manage(PendingUpdate(Mutex::new(None)));
+            }
+
             let data_dir = app.path().app_data_dir().map_err(|error| error.to_string())?;
             fs::create_dir_all(&data_dir).map_err(|error| error.to_string())?;
             app.manage(Mutex::new(JabRefServer::new(data_dir.clone())));
@@ -334,7 +344,10 @@ pub fn run() {
             overleaf_tunnel_status,
             overleaf_tunnel_start,
             overleaf_tunnel_update,
-            overleaf_tunnel_stop
+            overleaf_tunnel_stop,
+            updater::check_app_update,
+            updater::install_app_update,
+            updater::restart_app
         ])
         .run(tauri::generate_context!())
         .expect("error while running BibTeX Studio");

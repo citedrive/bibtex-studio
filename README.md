@@ -50,7 +50,13 @@ Keep the same version in `package.json`, `src-tauri/tauri.conf.json`, and `src-t
 - Windows `.msi` and setup `.exe`. The MSI uses the numeric WiX version in `src-tauri/tauri.conf.json`, because Windows installers cannot use a pre-release label such as `alpha.1`.
 - Linux `.AppImage` and `.deb`
 
-The workflow creates a draft release. Review the files, then publish the draft. Pull requests run the same desktop builds without publishing a release. Those pull request artifacts expire after 7 days. A merge to `main` does not start a desktop build.
+The workflow creates a draft release. Review the files, then publish the draft. After the release is published, the desktop app compares its version with the newest GitHub release, including pre-releases. If a newer version exists, the app shows a message, downloads the signed update, installs it, and restarts.
+
+The first build that contains the updater must still be installed by hand. Later releases can update automatically. Automatic updates use the macOS `.app` bundle, the Windows setup `.exe`, and the Linux AppImage. A `.deb` install does not replace itself.
+
+The release workflow signs updater files with `TAURI_SIGNING_PRIVATE_KEY`. Keep the matching private key at `~/.tauri/bibtex-studio.key` and store the same value as a GitHub Actions secret. If the key has a password, also set `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. The public key is in `src-tauri/tauri.conf.json`. If the private key is lost, installed copies cannot verify later updates.
+
+Pull requests run the same desktop builds without publishing a release. Those pull request artifacts expire after 7 days. A merge to `main` does not start a desktop build.
 
 This alpha is not signed with an Apple Developer ID or a Windows code-signing certificate. macOS uses an ad-hoc signature. If Gatekeeper blocks the app, allow it in Privacy & Security. Windows SmartScreen may warn until a signing certificate is added.
 

@@ -10,6 +10,7 @@ import {
 import { isTauri } from "./core/local/storage";
 import type { LoadedWorkspace } from "./core/local/types";
 import WorkspaceSetup from "./views/WorkspaceSetup";
+import { AppUpdateBanner } from "./features/app-update/AppUpdateBanner";
 
 const Project = lazy(() => import("./views/App"));
 const Dashboard = lazy(() => import("./views/Dashboard"));
@@ -19,7 +20,7 @@ const RStudioPositron = lazy(() => import("./features/integrations/RStudioPositr
 const Overleaf = lazy(() => import("./features/integrations/Overleaf"));
 
 const LoadingFallback = () => (
-  <div className="flex items-center justify-center h-screen">
+  <div className="flex items-center justify-center" style={{ height: "100%" }}>
     <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-gray-900"></div>
   </div>
 );
@@ -58,33 +59,36 @@ function App() {
   }, []);
 
   return (
-    <>
+    <div className="app-root">
       <ToastProvider />
-      {!ready ? (
-        <LoadingFallback />
-      ) : !workspace || setupRequested ? (
-        <WorkspaceSetup
-          onReady={(next) => {
-            setWorkspace(next);
-            workspaceSetupRequested.set(false);
-          }}
-        />
-      ) : (
-        <HashRouter>
-          <Suspense fallback={<LoadingFallback />}>
-            <Routes>
-              <Route path="/" element={<Dashboard />} />
-              <Route path="/jabref/import" element={<JabRefImport />} />
-              <Route path="/jabref/export" element={<JabRefExport />} />
-              <Route path="/integrations/rstudio" element={<RStudioPositron />} />
-              <Route path="/integrations/overleaf" element={<Overleaf />} />
-              <Route path="/:uuid/:title" element={<Project />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          </Suspense>
-        </HashRouter>
-      )}
-    </>
+      <AppUpdateBanner />
+      <div className="app-root-main">
+        {!ready ? (
+          <LoadingFallback />
+        ) : !workspace || setupRequested ? (
+          <WorkspaceSetup
+            onReady={(next) => {
+              setWorkspace(next);
+              workspaceSetupRequested.set(false);
+            }}
+          />
+        ) : (
+          <HashRouter>
+            <Suspense fallback={<LoadingFallback />}>
+              <Routes>
+                <Route path="/" element={<Dashboard />} />
+                <Route path="/jabref/import" element={<JabRefImport />} />
+                <Route path="/jabref/export" element={<JabRefExport />} />
+                <Route path="/integrations/rstudio" element={<RStudioPositron />} />
+                <Route path="/integrations/overleaf" element={<Overleaf />} />
+                <Route path="/:uuid/:title" element={<Project />} />
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </Suspense>
+          </HashRouter>
+        )}
+      </div>
+    </div>
   );
 }
 
