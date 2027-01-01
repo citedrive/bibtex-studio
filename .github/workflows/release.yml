@@ -78,7 +78,14 @@ jobs:
           releaseName: CiteDrive v__VERSION__
           updaterJsonPreferNsis: true
           releaseBody: |
-            Desktop builds for macOS, Linux, and Windows.
+            CiteDrive v__VERSION__ is the offline desktop app from [CiteDrive](https://citedrive.com).
+
+            This release renames the app from BibTeX Studio to CiteDrive and licenses it under AGPL-3.0.
+
+            Desktop builds:
+            - macOS Apple Silicon and Intel `.dmg`
+            - Windows `.msi` and setup `.exe`
+            - Linux `.AppImage` and `.deb`
 
             This alpha is not signed with an Apple Developer ID or a Windows code-signing certificate. macOS uses an ad-hoc signature. If Gatekeeper blocks the app, allow it in Privacy & Security. Windows SmartScreen may warn until a signing certificate is added.
 
