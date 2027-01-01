@@ -203,7 +203,7 @@ export default function RStudioPositron() {
               <li className={styles.step}>
                 <h2 className={styles.stepTitle}>3. Cite from this library</h2>
                 <p className={styles.summary}>
-                  Insert citations as `[@citationKey]`. In BibTeX Studio, select references and
+                  Insert citations as `[@citationKey]`. In CiteDrive, select references and
                   use Cite to copy the Pandoc keys. Render the document again after the library
                   changes.
                 </p>

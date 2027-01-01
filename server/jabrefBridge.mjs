@@ -270,7 +270,7 @@ function importPageHtml() {
         return;
       }
       if (!projects.projects.length) {
-        status.textContent = "Create a project in BibTeX Studio first, then come back to finish the import.";
+        status.textContent = "Create a project in CiteDrive first, then come back to finish the import.";
         return;
       }
       status.hidden = true;
@@ -304,7 +304,7 @@ function importPageHtml() {
     function goBack() {
       window.close();
       status.hidden = false;
-      status.textContent = "You can close this window and return to BibTeX Studio.";
+      status.textContent = "You can close this window and return to CiteDrive.";
     }
     document.getElementById("close").addEventListener("click", goBack);
     load().catch((error) => {
@@ -385,7 +385,7 @@ export function createJabRefBridge(options = {}) {
     const path = url.pathname.replace(/\/+$/, "") || "/";
 
     if (request.method === "GET" && (path === "/" || path === "/jabref/status")) {
-      json(response, 200, { status: "ok", service: "bibtex-studio-jabref" });
+      json(response, 200, { status: "ok", service: "citedrive-jabref" });
       return;
     }
 

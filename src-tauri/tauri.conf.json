@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "BibTeX Studio",
+  "productName": "CiteDrive",
   "version": "0.1.0-alpha.1",
   "identifier": "com.citedrive.bibtexstudio",
   "build": {
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "BibTeX Studio",
+        "title": "CiteDrive",
         "width": 1280,
         "height": 840,
         "minWidth": 720,
@@ -48,7 +48,7 @@
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEQ3OTYxMThFQzYyMTRGMUEKUldRYVR5SEdqaEdXMTVRM3REU3VyNklwYmFGbTNJVUphYUx2VzhNUkx0K1RmbHhXZ2dCaE1rUngK",
       "endpoints": [
-        "https://github.com/citedrive/bibtex-studio/releases/latest/download/latest.json"
+        "https://github.com/citedrive/citedrive/releases/latest/download/latest.json"
       ],
       "windows": {
         "installMode": "passive"

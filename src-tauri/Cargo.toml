@@ -1,13 +1,13 @@
 [package]
-name = "bibtex-studio"
+name = "citedrive"
 version = "0.1.0-alpha.1"
-description = "Offline BibTeX Studio"
+description = "Offline CiteDrive"
 authors = ["CiteDrive INC", "Gareth Bilaney", "Derek Edwards", "Wolf Kirchhof"]
-license = "MIT"
+license = "AGPL-3.0-only"
 edition = "2021"
 
 [lib]
-name = "bibtex_studio_lib"
+name = "citedrive_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

@@ -350,5 +350,5 @@ pub fn run() {
             updater::restart_app
         ])
         .run(tauri::generate_context!())
-        .expect("error while running BibTeX Studio");
+        .expect("error while running CiteDrive");
 }

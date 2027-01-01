@@ -1,17 +1,43 @@
 import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
 
-const BROWSER_ROOT = "bibtex-studio-browser";
+const BROWSER_ROOT = "citedrive-browser";
+const LEGACY_BROWSER_ROOT = "bibtex-studio-browser";
 
 export function isTauri(): boolean {
   return typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 }
 
+function migrateLegacyBrowserStorage() {
+  if (typeof localStorage === "undefined") return;
+  if (localStorage.getItem(`${BROWSER_ROOT}:index`) !== null) return;
+  const legacyIndex = localStorage.getItem(`${LEGACY_BROWSER_ROOT}:index`);
+  if (legacyIndex === null) return;
+
+  localStorage.setItem(`${BROWSER_ROOT}:index`, legacyIndex);
+  const prefix = `${LEGACY_BROWSER_ROOT}:`;
+  const legacyKeys: string[] = [];
+  for (let index = 0; index < localStorage.length; index += 1) {
+    const key = localStorage.key(index);
+    if (key?.startsWith(prefix) && key !== `${LEGACY_BROWSER_ROOT}:index`) {
+      legacyKeys.push(key);
+    }
+  }
+  for (const key of legacyKeys) {
+    const value = localStorage.getItem(key);
+    if (value !== null) {
+      localStorage.setItem(`${BROWSER_ROOT}:${key.slice(prefix.length)}`, value);
+    }
+  }
+}
+
 function browserKey(path: string): string {
+  migrateLegacyBrowserStorage();
   return `${BROWSER_ROOT}:${path}`;
 }
 
 function browserIndex(): string[] {
+  migrateLegacyBrowserStorage();
   const raw = localStorage.getItem(`${BROWSER_ROOT}:index`);
   return raw ? (JSON.parse(raw) as string[]) : [];
 }

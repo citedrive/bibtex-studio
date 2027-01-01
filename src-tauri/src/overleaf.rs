@@ -15,7 +15,7 @@ use serde_json::{json, Value};
 use tiny_http::{Header, Method, Response, Server, StatusCode};
 
 const GITHUB_API: &str = "https://api.github.com";
-const USER_AGENT: &str = "BibTeX-Studio";
+const USER_AGENT: &str = "CiteDrive";
 
 #[derive(Clone, Serialize, Deserialize, Default)]
 struct Secrets {
@@ -271,10 +271,14 @@ fn find_bin(name: &str) -> Option<String> {
 }
 
 fn github_client_id() -> Option<String> {
-    std::env::var("BIBTEX_STUDIO_GITHUB_CLIENT_ID")
-        .ok()
-        .map(|value| value.trim().to_string())
-        .filter(|value| !value.is_empty())
+    ["CITEDRIVE_GITHUB_CLIENT_ID", "BIBTEX_STUDIO_GITHUB_CLIENT_ID"]
+        .into_iter()
+        .find_map(|name| {
+            std::env::var(name)
+                .ok()
+                .map(|value| value.trim().to_string())
+                .filter(|value| !value.is_empty())
+        })
 }
 
 fn gh_token() -> Option<String> {
@@ -533,7 +537,7 @@ pub fn github_create_repo(data_dir: &Path, name: String) -> Result<GithubRepo, S
             "name": name,
             "private": false,
             "auto_init": true,
-            "description": "Bibliography exported from BibTeX Studio"
+            "description": "Bibliography exported from CiteDrive"
         })),
     )?;
     let owner = payload
@@ -659,10 +663,10 @@ fn run_git(
 fn ensure_identity(dir: &Path) -> Result<(), String> {
     let email = run_git(Some(dir), &["config", "user.email"], None).unwrap_or_default();
     if email.is_empty() {
-        run_git(Some(dir), &["config", "user.name", "BibTeX Studio"], None)?;
+        run_git(Some(dir), &["config", "user.name", "CiteDrive"], None)?;
         run_git(
             Some(dir),
-            &["config", "user.email", "bibtex-studio@local"],
+            &["config", "user.email", "citedrive@local"],
             None,
         )?;
     }
@@ -751,7 +755,7 @@ fn write_and_push(
     }
     run_git(
         Some(dir),
-        &["commit", "-m", "Update bibliography from BibTeX Studio"],
+        &["commit", "-m", "Update bibliography from CiteDrive"],
         None,
     )?;
     run_git(Some(dir), &["push", "-u", "origin", branch], auth_header)?;

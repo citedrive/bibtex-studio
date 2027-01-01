@@ -47,7 +47,7 @@ export function AppUpdateBanner() {
         setState({
           kind: "manual",
           update,
-          message: `BibTeX Studio ${update.version} is available on GitHub. Download and install it to update.`,
+          message: `CiteDrive ${update.version} is available on GitHub. Download and install it to update.`,
         });
         return;
       }
@@ -68,8 +68,8 @@ export function AppUpdateBanner() {
           update,
           message:
             error instanceof Error
-              ? `Could not install BibTeX Studio ${update.version}. ${error.message}`
-              : `Could not install BibTeX Studio ${update.version}.`,
+              ? `Could not install CiteDrive ${update.version}. ${error.message}`
+              : `Could not install CiteDrive ${update.version}.`,
         });
       }
     };
@@ -126,16 +126,16 @@ export function AppUpdateBanner() {
   if (state.kind === "hidden") return null;
 
   const version = state.update.version;
-  let message = `BibTeX Studio ${version} is available. Installing the update…`;
+  let message = `CiteDrive ${version} is available. Installing the update…`;
   if (state.kind === "downloading") {
     message =
       state.percent === null
-        ? `Downloading BibTeX Studio ${version}…`
-        : `Downloading BibTeX Studio ${version}… ${state.percent}%`;
+        ? `Downloading CiteDrive ${version}…`
+        : `Downloading CiteDrive ${version}… ${state.percent}%`;
   } else if (state.kind === "installing") {
-    message = `Installing BibTeX Studio ${version}…`;
+    message = `Installing CiteDrive ${version}…`;
   } else if (state.kind === "restarting") {
-    message = `Update installed. Restarting BibTeX Studio…`;
+    message = `Update installed. Restarting CiteDrive…`;
   } else if (state.kind === "manual") {
     message = state.message;
   }

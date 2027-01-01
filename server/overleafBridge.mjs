@@ -7,9 +7,9 @@ import { promisify } from "node:util";
 
 const execFileAsync = promisify(execFile);
 const GITHUB_API = "https://api.github.com";
-const USER_AGENT = "BibTeX-Studio";
+const USER_AGENT = "CiteDrive";
 
-const previewRoot = path.join(os.tmpdir(), "bibtex-studio-overleaf");
+const previewRoot = path.join(os.tmpdir(), "citedrive-overleaf");
 
 function secretsPath() {
   return path.join(previewRoot, "overleaf-secrets.json");
@@ -73,7 +73,9 @@ async function currentGithubToken() {
 }
 
 function githubClientId() {
-  const value = process.env.BIBTEX_STUDIO_GITHUB_CLIENT_ID?.trim();
+  const value = (
+    process.env.CITEDRIVE_GITHUB_CLIENT_ID || process.env.BIBTEX_STUDIO_GITHUB_CLIENT_ID
+  )?.trim();
   return value || null;
 }
 
@@ -268,7 +270,7 @@ export async function githubCreateRepo(name) {
       name: repoName,
       private: false,
       auto_init: true,
-      description: "Bibliography exported from BibTeX Studio",
+      description: "Bibliography exported from CiteDrive",
     }),
   });
   const owner = payload.owner?.login ?? "";
@@ -299,8 +301,8 @@ async function ensureIdentity(dir) {
     email = "";
   }
   if (!email) {
-    await git(["config", "user.name", "BibTeX Studio"], { cwd: dir });
-    await git(["config", "user.email", "bibtex-studio@local"], { cwd: dir });
+    await git(["config", "user.name", "CiteDrive"], { cwd: dir });
+    await git(["config", "user.email", "citedrive@local"], { cwd: dir });
   }
 }
 
@@ -348,7 +350,7 @@ async function writeAndPush(dir, branch, relPath, bibtex, authHeader) {
     unchanged = false;
   }
   if (!unchanged) {
-    await git(["commit", "-m", "Update bibliography from BibTeX Studio"], { cwd: dir });
+    await git(["commit", "-m", "Update bibliography from CiteDrive"], { cwd: dir });
   }
   await git(["push", "-u", "origin", branch], { cwd: dir, authHeader });
   return !unchanged;

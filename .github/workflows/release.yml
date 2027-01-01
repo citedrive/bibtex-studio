@@ -75,12 +75,15 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           tagName: v__VERSION__
-          releaseName: BibTeX Studio v__VERSION__
+          releaseName: CiteDrive v__VERSION__
           updaterJsonPreferNsis: true
           releaseBody: |
             Desktop builds for macOS, Linux, and Windows.
 
             This alpha is not signed with an Apple Developer ID or a Windows code-signing certificate. macOS uses an ad-hoc signature. If Gatekeeper blocks the app, allow it in Privacy & Security. Windows SmartScreen may warn until a signing certificate is added.
+
+            Authors: CiteDrive INC, Gareth Bilaney, Derek Edwards, and Wolf Kirchhof.
+            License: AGPL-3.0.
           releaseDraft: true
           prerelease: true
           args: ${{ matrix.args }}
