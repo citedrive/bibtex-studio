@@ -1,6 +1,6 @@
-# BibTeX Studio
+# CiteDrive
 
-Offline Tauri app for local BibTeX libraries. The dashboard and project screens are based on the CiteDrive BibTeX Studio web version.
+Offline Tauri app for local BibTeX libraries. The dashboard and project screens are based on the CiteDrive web version.
 
 Accounts, collaboration, billing, and share links are not part of this app. References can be added from the project header with **+ Add Reference**: Manual Entry, Search Crossref (title, author, or DOI), or Import BibTeX. Crossref search needs a network connection.
 
@@ -64,7 +64,7 @@ This alpha is not signed with an Apple Developer ID or a Windows code-signing ce
 
 Open **Settings → JabRef bridge**, choose a port, and start the local server. The default port is `23120`. The server listens only on `127.0.0.1`.
 
-In JabRef, enable CiteDrive under Preferences → External storages and set both **Server address** and **Web address** to `http://127.0.0.1:23120/`, or to the port you started. JabRef still runs its local OAuth callback, so its HTTP server must be on. The first push opens a short local approval redirect, then BibTeX Studio stages the upload.
+In JabRef, enable CiteDrive under Preferences → External storages and set both **Server address** and **Web address** to `http://127.0.0.1:23120/`, or to the port you started. JabRef still runs its local OAuth callback, so its HTTP server must be on. The first push opens a short local approval redirect, then CiteDrive stages the upload.
 
 Use **Import from JabRef** to choose a project and entries. Use **Import into JabRef** to send selected references to JabRef’s HTTP server, default port `23119`. In the desktop app those two commands live under **Integrations → JabRef**. On macOS that menu is in the system menu bar. On Windows and Linux it is the menu bar in the app window. The browser preview keeps the same commands in Settings.
 
@@ -82,15 +82,21 @@ Open **Integrations → Overleaf**, choose a project, and pick a method.
 - **GitHub Sync** is a premium Overleaf feature. Push to the linked GitHub repository, then pull in Overleaf.
 - **Tunnel** serves the bibliography on a public URL while this computer stays on. If `cloudflared` is installed, the app can start a temporary Cloudflare URL. The JabRef server is not exposed.
 
-GitHub can be connected with the GitHub CLI login, a pasted token, or a GitHub App device login when `BIBTEX_STUDIO_GITHUB_CLIENT_ID` is set. Tokens stay in the application data directory, not in `project.json`. Overleaf’s **From External URL** command cannot fetch `127.0.0.1`, because Overleaf’s servers cannot reach this computer.
+GitHub can be connected with the GitHub CLI login, a pasted token, or a GitHub App device login when `CITEDRIVE_GITHUB_CLIENT_ID` is set. The previous name `BIBTEX_STUDIO_GITHUB_CLIENT_ID` still works. Tokens stay in the application data directory, not in `project.json`. Overleaf’s **From External URL** command cannot fetch `127.0.0.1`, because Overleaf’s servers cannot reach this computer.
 
 ## Design
 
-This app keeps the CiteDrive BibTeX Studio UI from the web version. That is a legacy interface: local styles in `src/styles/`, local components, and `data-theme` on the document root. It does not import `@citedrive/storybook`, and it is not registered in the design system as `Views/bibtex-studio/*`. Other applications still follow the Storybook catalog.
+This app keeps the CiteDrive UI from the web version. That is a legacy interface: local styles in `src/styles/`, local components, and `data-theme` on the document root. It does not import `@citedrive/storybook`, and it is not registered in the design system as `Views/bibtex-studio/*`. Other applications still follow the Storybook catalog.
 
 ## Authors
 
-BibTeX Studio is by CiteDrive INC, Gareth Bilaney, Derek Edwards, and Wolf Kirchhof.
+CiteDrive is by CiteDrive INC, Gareth Bilaney, Derek Edwards, and Wolf Kirchhof.
+
+## License
+
+CiteDrive is licensed under the GNU Affero General Public License v3.0 only (`AGPL-3.0-only`). See `LICENSE`.
+
+Copyright (c) 2026 CiteDrive INC, Gareth Bilaney, Derek Edwards, and Wolf Kirchhof.
 
 ## Tickets
 

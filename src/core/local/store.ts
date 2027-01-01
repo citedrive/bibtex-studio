@@ -360,7 +360,7 @@ async function readProjectFromDisk(path: string): Promise<LoadedProject> {
   const jsonPath = await joinPath(path, "project.json");
   const bibPath = await joinPath(path, "library.bib");
   if (!(await exists(jsonPath))) {
-    throw new Error("This folder is not a BibTeX Studio project. project.json is missing.");
+    throw new Error("This folder is not a CiteDrive project. project.json is missing.");
   }
   const meta = JSON.parse(await readText(jsonPath)) as ProjectFile;
   const bibtex = (await exists(bibPath)) ? await readText(bibPath) : "";

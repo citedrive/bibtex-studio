@@ -573,11 +573,11 @@ fn import_page() -> String {
 <div style="margin-top:24px"><button id="import">Import selected</button></div></div></main>
 <script>
 const status=document.getElementById("status"),form=document.getElementById("form"),project=document.getElementById("project"),entries=document.getElementById("entries");
-function goBack(){window.close();status.hidden=false;status.textContent="You can close this window and return to BibTeX Studio.";}
+function goBack(){window.close();status.hidden=false;status.textContent="You can close this window and return to CiteDrive.";}
 document.getElementById("close").onclick=goBack;
 async function load(){const pending=await (await fetch("/jabref/pending")).json();const projects=await (await fetch("/jabref/projects")).json();
 if(!pending.pendingJabrefImport){status.textContent="No pending JabRef upload. Push your library from JabRef, then open this page again.";return;}
-if(!projects.projects.length){status.textContent="Create a project in BibTeX Studio first, then come back to finish the import.";return;}
+if(!projects.projects.length){status.textContent="Create a project in CiteDrive first, then come back to finish the import.";return;}
 status.hidden=true;form.hidden=false;project.innerHTML=projects.projects.map(item=>'<option value="'+item.id+'">'+item.name+"</option>").join("");
 entries.innerHTML=pending.pendingJabrefImport.entries.map(entry=>'<li><input type="checkbox" checked data-key="'+entry.citationKey+'"><div><strong>'+(entry.title||"Untitled")+"</strong><div>"+[entry.author,entry.year].filter(Boolean).join(" · ")+"</div><div>"+entry.entryType+" · "+entry.citationKey+"</div></div></li>").join("");}
 document.getElementById("import").onclick=async()=>{const citationKeys=[...entries.querySelectorAll("input:checked")].map(input=>input.dataset.key);
@@ -607,7 +607,7 @@ fn handle_request(mut request: Request, state: &Arc<Mutex<BridgeState>>) -> Resu
         return respond_json(
             request,
             200,
-            json!({ "status": "ok", "service": "bibtex-studio-jabref" }),
+            json!({ "status": "ok", "service": "citedrive-jabref" }),
         );
     }
 

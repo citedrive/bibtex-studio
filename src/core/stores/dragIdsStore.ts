@@ -1,4 +1,4 @@
-const DRAG_TYPE = "application/x-bibtex-studio-refs";
+const DRAG_TYPE = "application/x-citedrive-refs";
 
 let draggedIds: string[] = [];
 

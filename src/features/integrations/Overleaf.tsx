@@ -653,7 +653,7 @@ export default function Overleaf() {
                         </p>
                       </li>
                       <li className={styles.step}>
-                        <h2 className={styles.stepTitle}>2. Push from BibTeX Studio</h2>
+                        <h2 className={styles.stepTitle}>2. Push from CiteDrive</h2>
                         <p className={styles.summary}>
                           Choose the same repository and push library.bib.
                         </p>
@@ -740,7 +740,7 @@ export default function Overleaf() {
                   <li className={styles.step}>
                     <h2 className={styles.stepTitle}>2. Push library.bib</h2>
                     <p className={styles.summary}>
-                      BibTeX Studio clones the Overleaf project locally, writes library.bib, and
+                      CiteDrive clones the Overleaf project locally, writes library.bib, and
                       pushes.
                     </p>
                   </li>
@@ -833,7 +833,7 @@ export default function Overleaf() {
                   <li className={styles.step}>
                     <h2 className={styles.stepTitle}>1. Start the tunnel</h2>
                     <p className={styles.summary}>
-                      Keep BibTeX Studio open. If cloudflared is installed, the public URL appears
+                      Keep CiteDrive open. If cloudflared is installed, the public URL appears
                       here.
                     </p>
                   </li>

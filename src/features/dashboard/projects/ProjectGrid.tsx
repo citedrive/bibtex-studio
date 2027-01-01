@@ -46,7 +46,7 @@ export const CardGrid: React.FC = () => {
             borderRadius: "var(--br-md)",
           }}
         >
-          <h2 className="welcome">{"Welcome to BibTeX Studio"}</h2>
+          <h2 className="welcome">{"Welcome to CiteDrive"}</h2>
           <p
             className="fs-14"
             style={{ textAlign: "center", marginBottom: 16 }}

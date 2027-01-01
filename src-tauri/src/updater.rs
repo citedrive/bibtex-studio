@@ -8,8 +8,8 @@ use tauri_plugin_updater::UpdaterExt;
 use url::Url;
 
 const GITHUB_RELEASES: &str =
-    "https://api.github.com/repos/citedrive/bibtex-studio/releases?per_page=100";
-const USER_AGENT: &str = "BibTeX-Studio";
+    "https://api.github.com/repos/citedrive/citedrive/releases?per_page=100";
+const USER_AGENT: &str = "CiteDrive";
 
 #[derive(Debug, Deserialize)]
 struct GithubRelease {
@@ -77,7 +77,7 @@ fn latest_published_release() -> Result<Option<(Version, GithubRelease)>, String
 
 fn update_endpoint(tag: &str) -> Result<Url, String> {
     Url::parse(&format!(
-        "https://github.com/citedrive/bibtex-studio/releases/download/{tag}/latest.json"
+        "https://github.com/citedrive/citedrive/releases/download/{tag}/latest.json"
     ))
     .map_err(|error| error.to_string())
 }
