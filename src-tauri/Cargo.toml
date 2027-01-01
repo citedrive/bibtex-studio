@@ -1,6 +1,6 @@
 [package]
 name = "citedrive"
-version = "0.1.0-alpha.1"
+version = "0.1.0-alpha.3"
 description = "Offline CiteDrive"
 authors = ["CiteDrive INC", "Gareth Bilaney", "Derek Edwards", "Wolf Kirchhof"]
 license = "AGPL-3.0-only"
