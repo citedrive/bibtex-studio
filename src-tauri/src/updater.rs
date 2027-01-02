@@ -9,7 +9,10 @@ use url::Url;
 
 const GITHUB_RELEASES: &str =
     "https://api.github.com/repos/citedrive/citedrive/releases?per_page=100";
+const PREVIEW_FEED: &str =
+    "https://github.com/citedrive/citedrive/releases/download/preview/latest.json";
 const USER_AGENT: &str = "CiteDrive";
+const PREVIEW_TAG: &str = "preview";
 
 #[derive(Debug, Deserialize)]
 struct GithubRelease {
@@ -17,6 +20,12 @@ struct GithubRelease {
     draft: bool,
     html_url: String,
     body: Option<String>,
+}
+
+#[derive(Debug, Deserialize)]
+struct PreviewManifest {
+    version: String,
+    notes: Option<String>,
 }
 
 #[derive(Clone, Serialize)]
@@ -42,8 +51,8 @@ fn parse_version(raw: &str) -> Option<Version> {
     Version::parse(raw.trim().trim_start_matches('v')).ok()
 }
 
-fn latest_published_release() -> Result<Option<(Version, GithubRelease)>, String> {
-    let mut response = ureq::get(GITHUB_RELEASES)
+fn github_get(url: &str) -> Result<String, String> {
+    let mut response = ureq::get(url)
         .header("User-Agent", USER_AGENT)
         .header("Accept", "application/vnd.github+json")
         .call()
@@ -54,14 +63,18 @@ fn latest_published_release() -> Result<Option<(Version, GithubRelease)>, String
         .read_to_string()
         .map_err(|error| error.to_string())?;
     if !status.is_success() {
-        return Err(format!("GitHub releases request failed ({})", status.as_u16()));
+        return Err(format!("GitHub request failed ({})", status.as_u16()));
     }
+    Ok(text)
+}
 
+fn latest_published_release() -> Result<Option<(Version, GithubRelease)>, String> {
+    let text = github_get(GITHUB_RELEASES)?;
     let releases: Vec<GithubRelease> =
         serde_json::from_str(&text).map_err(|error| error.to_string())?;
     let mut newest: Option<(Version, GithubRelease)> = None;
     for release in releases {
-        if release.draft {
+        if release.draft || release.tag_name == PREVIEW_TAG {
             continue;
         }
         let Some(version) = parse_version(&release.tag_name) else {
@@ -75,11 +88,48 @@ fn latest_published_release() -> Result<Option<(Version, GithubRelease)>, String
     Ok(newest)
 }
 
+fn preview_manifest() -> Result<PreviewManifest, String> {
+    let text = github_get(PREVIEW_FEED)?;
+    serde_json::from_str(&text).map_err(|error| error.to_string())
+}
+
 fn update_endpoint(tag: &str) -> Result<Url, String> {
     Url::parse(&format!(
         "https://github.com/citedrive/citedrive/releases/download/{tag}/latest.json"
     ))
     .map_err(|error| error.to_string())
+}
+
+fn preview_endpoint() -> Result<Url, String> {
+    Url::parse(PREVIEW_FEED).map_err(|error| error.to_string())
+}
+
+fn release_html_url(version: &Version) -> String {
+    format!("https://github.com/citedrive/citedrive/releases/tag/v{version}")
+}
+
+async fn check_endpoints(
+    app: &AppHandle,
+    endpoints: Vec<Url>,
+) -> Option<tauri_plugin_updater::Update> {
+    app.updater_builder()
+        .endpoints(endpoints)
+        .ok()?
+        .timeout(Duration::from_secs(30))
+        .build()
+        .ok()?
+        .check()
+        .await
+        .ok()
+        .flatten()
+}
+
+fn store_pending(
+    pending: &State<'_, PendingUpdate>,
+    update: Option<tauri_plugin_updater::Update>,
+) -> Result<(), String> {
+    *pending.0.lock().map_err(|error| error.to_string())? = update;
+    Ok(())
 }
 
 #[tauri::command]
@@ -93,39 +143,60 @@ pub async fn check_app_update(
 
     let current = parse_version(&app.package_info().version.to_string())
         .ok_or_else(|| "Current app version is not valid.".to_string())?;
-    let newest = tauri::async_runtime::spawn_blocking(latest_published_release)
+
+    match tauri::async_runtime::spawn_blocking(latest_published_release).await {
+        Ok(Ok(Some((latest, release)))) => {
+            if latest <= current {
+                store_pending(&pending, None)?;
+                return Ok(None);
+            }
+
+            let mut endpoints = vec![update_endpoint(&release.tag_name)?];
+            if let Ok(preview) = preview_endpoint() {
+                endpoints.push(preview);
+            }
+            let update = check_endpoints(&app, endpoints).await;
+            let installable = update.is_some();
+            store_pending(&pending, update)?;
+
+            Ok(Some(AppUpdateInfo {
+                version: latest.to_string(),
+                current_version: current.to_string(),
+                notes: release.body.filter(|body| !body.trim().is_empty()),
+                html_url: release.html_url,
+                installable,
+            }))
+        }
+        Ok(Ok(None)) | Ok(Err(_)) | Err(_) => check_preview_feed(&app, &pending, &current).await,
+    }
+}
+
+async fn check_preview_feed(
+    app: &AppHandle,
+    pending: &State<'_, PendingUpdate>,
+    current: &Version,
+) -> Result<Option<AppUpdateInfo>, String> {
+    let manifest = tauri::async_runtime::spawn_blocking(preview_manifest)
         .await
         .map_err(|error| error.to_string())??;
-    let Some((latest, release)) = newest else {
-        *pending.0.lock().map_err(|error| error.to_string())? = None;
+    let Some(latest) = parse_version(&manifest.version) else {
+        store_pending(pending, None)?;
         return Ok(None);
     };
-    if latest <= current {
-        *pending.0.lock().map_err(|error| error.to_string())? = None;
+    if latest <= *current {
+        store_pending(pending, None)?;
         return Ok(None);
     }
 
-    let endpoint = update_endpoint(&release.tag_name)?;
-    let update = app
-        .updater_builder()
-        .endpoints(vec![endpoint])
-        .map_err(|error| error.to_string())?
-        .timeout(Duration::from_secs(30))
-        .build()
-        .map_err(|error| error.to_string())?
-        .check()
-        .await
-        .ok()
-        .flatten();
-
+    let update = check_endpoints(app, vec![preview_endpoint()?]).await;
     let installable = update.is_some();
-    *pending.0.lock().map_err(|error| error.to_string())? = update;
+    store_pending(pending, update)?;
 
     Ok(Some(AppUpdateInfo {
         version: latest.to_string(),
         current_version: current.to_string(),
-        notes: release.body.filter(|body| !body.trim().is_empty()),
-        html_url: release.html_url,
+        notes: manifest.notes.filter(|body| !body.trim().is_empty()),
+        html_url: release_html_url(&latest),
         installable,
     }))
 }
@@ -166,4 +237,19 @@ pub async fn install_app_update(
 #[tauri::command]
 pub fn restart_app(app: AppHandle) {
     app.restart();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{parse_version, PREVIEW_TAG};
+
+    #[test]
+    fn parses_release_tags_and_skips_the_preview_channel() {
+        assert_eq!(
+            parse_version("v0.1.0-alpha.3").map(|version| version.to_string()),
+            Some("0.1.0-alpha.3".to_string())
+        );
+        assert!(parse_version(PREVIEW_TAG).is_none());
+        assert!(parse_version("preview").is_none());
+    }
 }
