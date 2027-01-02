@@ -24,6 +24,10 @@ Research/
 
 On first launch, or when the saved path is missing or invalid, the app shows a setup screen with **Create Workspace** and **Open Workspace**. The chosen path is stored in the application data directory as `workspace-pointer.json` and loaded automatically on later launches.
 
+The desktop app watches the workspace folder and reloads when files change on disk, including `workspace.json`, project folders, `project.json`, and `library.bib`. It also checks that folder again when the window comes back into focus and before it lists or writes projects. If the folder was moved, renamed, or deleted, or if `workspace.json` is missing, CiteDrive returns to setup and does not recreate the old path. Open the workspace from its current folder, or restore `workspace.json`, to continue.
+
+The dashboard shows the workspace folder path. **Open folder** opens that folder in Finder, File Explorer, or the desktop file manager. A project screen shows the project folder the same way. Settings also includes **Open workspace folder**.
+
 ## Run
 
 This application requires pnpm 12 or newer. The desktop build also needs Rust.

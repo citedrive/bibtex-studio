@@ -4,14 +4,17 @@ import Logotype from "../assets/Logotype";
 import { CreateProjectButton } from "../features/dashboard/create/createProject";
 import { Settings } from "../features/settings/Settings";
 import { useRef, useState } from "react";
+import { useStore } from "@nanostores/react";
 import { Button } from "../components/button/Button";
-import { getWorkspace, workspaceSetupRequested } from "../core/local/store";
+import { getWorkspace, workspaceRevision, workspaceSetupRequested } from "../core/local/store";
 import { useSidebarRail } from "../features/app/layout/useSidebarRail";
 import { SidebarToggle } from "../features/app/layout/SidebarToggle";
+import { FolderPath } from "../components/folderPath/FolderPath";
 
 export default function Dashboard() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [isScrolled, setIsScrolled] = useState(false);
+  useStore(workspaceRevision);
   const workspace = getWorkspace();
   const sidebar = useSidebarRail();
   const handleScroll = () => {
@@ -66,11 +69,18 @@ export default function Dashboard() {
             className="flex-1 flex flex-col justify-end gap-16"
             style={{ padding: "0 24px" }}
           >
-            <div>
+            <div className="flex flex-col gap-8">
               <h3 id="help">{workspace?.meta.name ?? "CiteDrive Workspace"}</h3>
-              <p className="fs-12" style={{ color: "var(--clr-text-muted)", marginTop: 8 }}>
+              <p className="fs-12" style={{ color: "var(--clr-text-muted)", margin: 0 }}>
                 {"Projects live in this workspace as folders with project.json and library.bib."}
               </p>
+              {workspace?.path ? (
+                <FolderPath
+                  path={workspace.path}
+                  label={"Workspace folder"}
+                  openLabel={"Open folder"}
+                />
+              ) : null}
             </div>
           </div>
         </div>

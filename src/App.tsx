@@ -4,10 +4,12 @@ import { useStore } from "@nanostores/react";
 import { ToastProvider } from "./components/toast/useToast";
 import {
   loadConfiguredWorkspace,
+  syncWorkspaceFromDisk,
+  workspaceIssue,
   workspaceRevision,
   workspaceSetupRequested,
 } from "./core/local/store";
-import { isTauri } from "./core/local/storage";
+import { isTauri, startWorkspaceWatch } from "./core/local/storage";
 import type { LoadedWorkspace } from "./core/local/types";
 import WorkspaceSetup from "./views/WorkspaceSetup";
 import { AppUpdateBanner } from "./features/app-update/AppUpdateBanner";
@@ -28,6 +30,7 @@ const LoadingFallback = () => (
 function App() {
   const revision = useStore(workspaceRevision);
   const setupRequested = useStore(workspaceSetupRequested);
+  const issue = useStore(workspaceIssue);
   const [ready, setReady] = useState(false);
   const [workspace, setWorkspace] = useState<LoadedWorkspace | null>(null);
 
@@ -37,6 +40,44 @@ function App() {
       setReady(true);
     });
   }, [revision]);
+
+  useEffect(() => {
+    const revalidate = () => {
+      if (document.visibilityState === "hidden") return;
+      void syncWorkspaceFromDisk().then((loaded) => {
+        setWorkspace(loaded);
+      });
+    };
+    window.addEventListener("focus", revalidate);
+    document.addEventListener("visibilitychange", revalidate);
+    return () => {
+      window.removeEventListener("focus", revalidate);
+      document.removeEventListener("visibilitychange", revalidate);
+    };
+  }, []);
+
+  useEffect(() => {
+    const path = workspace?.path ?? issue?.path;
+    if (!path) return;
+    let cancelled = false;
+    let stop: (() => void) | undefined;
+    void startWorkspaceWatch(path, () => {
+      if (cancelled) return;
+      void syncWorkspaceFromDisk().then((loaded) => {
+        if (!cancelled) setWorkspace(loaded);
+      });
+    }).then((unwatch) => {
+      if (cancelled) {
+        unwatch();
+      } else {
+        stop = unwatch;
+      }
+    });
+    return () => {
+      cancelled = true;
+      stop?.();
+    };
+  }, [workspace?.path, issue?.path]);
 
   useEffect(() => {
     if (!isTauri()) return;
@@ -67,6 +108,7 @@ function App() {
           <LoadingFallback />
         ) : !workspace || setupRequested ? (
           <WorkspaceSetup
+            issue={issue}
             onReady={(next) => {
               setWorkspace(next);
               workspaceSetupRequested.set(false);

@@ -11,9 +11,11 @@ use tauri::{Emitter, Manager, State};
 mod jabref_server;
 mod overleaf;
 mod updater;
+mod workspace_watch;
 use jabref_server::JabRefServer;
 use overleaf::OverleafTunnel;
 use updater::PendingUpdate;
+use workspace_watch::WorkspaceWatchState;
 
 #[derive(Serialize)]
 struct FileStat {
@@ -48,6 +50,27 @@ fn path_exists(path: String) -> bool {
 }
 
 #[tauri::command]
+fn open_path(path: String) -> Result<(), String> {
+    let target = path_buf(&path);
+    if !target.is_dir() {
+        return Err("This folder is missing.".to_string());
+    }
+
+    #[cfg(target_os = "macos")]
+    let mut command = std::process::Command::new("open");
+    #[cfg(target_os = "windows")]
+    let mut command = std::process::Command::new("explorer");
+    #[cfg(all(unix, not(target_os = "macos")))]
+    let mut command = std::process::Command::new("xdg-open");
+
+    command
+        .arg(&target)
+        .spawn()
+        .map_err(|error| error.to_string())?;
+    Ok(())
+}
+
+#[tauri::command]
 fn path_stat(path: String) -> Result<FileStat, String> {
     let metadata = fs::metadata(path_buf(&path)).map_err(|error| error.to_string())?;
     let modified_ms = metadata
@@ -76,7 +99,12 @@ fn read_text(path: String) -> Result<String, String> {
 fn write_text(path: String, contents: String) -> Result<(), String> {
     let target = path_buf(&path);
     if let Some(parent) = target.parent() {
-        fs::create_dir_all(parent).map_err(|error| error.to_string())?;
+        if !parent.exists() {
+            return Err(format!(
+                "Cannot write {} because the parent folder is missing.",
+                target.to_string_lossy()
+            ));
+        }
     }
     fs::write(target, contents).map_err(|error| error.to_string())
 }
@@ -287,6 +315,7 @@ pub fn run() {
             fs::create_dir_all(&data_dir).map_err(|error| error.to_string())?;
             app.manage(Mutex::new(JabRefServer::new(data_dir.clone())));
             app.manage(Mutex::new(OverleafTunnel::new(data_dir)));
+            app.manage(WorkspaceWatchState::new());
 
             let menu = Menu::default(app.handle())?;
             let jabref = SubmenuBuilder::new(app, "JabRef")
@@ -321,7 +350,10 @@ pub fn run() {
             app_data_dir,
             join_path,
             path_exists,
+            open_path,
             path_stat,
+            workspace_watch::watch_workspace,
+            workspace_watch::unwatch_workspace,
             create_dir,
             read_text,
             write_text,

@@ -23,12 +23,14 @@ import type {
   ProjectFile,
   ProjectSnapshot,
   WorkspaceFile,
+  WorkspaceIssue,
   WorkspacePointer,
 } from "./types";
 
 export const libraryRevision = atom(0);
 export const workspaceRevision = atom(0);
 export const workspaceSetupRequested = atom(false);
+export const workspaceIssue = atom<WorkspaceIssue | null>(null);
 
 let currentWorkspace: LoadedWorkspace | null = null;
 
@@ -168,11 +170,54 @@ export function getWorkspace(): LoadedWorkspace | null {
   return currentWorkspace;
 }
 
-export async function readWorkspace(path: string): Promise<LoadedWorkspace> {
+export async function diagnoseWorkspace(path: string): Promise<WorkspaceIssue | null> {
+  if (!(await exists(path))) {
+    return { path, reason: "missing-folder" };
+  }
   const filePath = await joinPath(path, "workspace.json");
-  if (!(await exists(path)) || !(await exists(filePath))) {
+  if (!(await exists(filePath))) {
+    return { path, reason: "missing-file" };
+  }
+  try {
+    const meta = JSON.parse(await readText(filePath)) as unknown;
+    if (!isWorkspaceFile(meta)) {
+      return { path, reason: "invalid-file" };
+    }
+  } catch {
+    return { path, reason: "invalid-file" };
+  }
+  return null;
+}
+
+export function workspaceIssueMessage(issue: WorkspaceIssue): string {
+  if (issue.reason === "missing-folder") {
+    return "The saved workspace folder is missing. It may have been moved, renamed, or deleted. Open the folder at its current location, or create a new workspace.";
+  }
+  if (issue.reason === "missing-file") {
+    return "This workspace folder is missing workspace.json. Restore that file, then open the folder again. Project folders in this directory are unchanged.";
+  }
+  return "workspace.json is not valid. Open a workspace folder that contains a valid workspace.json.";
+}
+
+async function clearLoadedWorkspace(issue: WorkspaceIssue | null): Promise<void> {
+  const hadWorkspace = Boolean(currentWorkspace);
+  currentWorkspace = null;
+  clearProjectCache();
+  workspaceIssue.set(issue);
+  if (hadWorkspace) {
+    bumpWorkspace();
+  }
+}
+
+export async function readWorkspace(path: string): Promise<LoadedWorkspace> {
+  const issue = await diagnoseWorkspace(path);
+  if (issue?.reason === "missing-folder" || issue?.reason === "missing-file") {
     throw new Error("This folder is not a CiteDrive workspace. workspace.json is missing.");
   }
+  if (issue?.reason === "invalid-file") {
+    throw new Error("This workspace file is not valid.");
+  }
+  const filePath = await joinPath(path, "workspace.json");
   const meta = JSON.parse(await readText(filePath)) as unknown;
   if (!isWorkspaceFile(meta)) {
     throw new Error("This workspace file is not valid.");
@@ -186,9 +231,43 @@ async function persistWorkspace(workspace: LoadedWorkspace): Promise<LoadedWorks
   }
   currentWorkspace = workspace;
   await writeWorkspacePointer(workspace.path);
+  workspaceIssue.set(null);
   workspaceSetupRequested.set(false);
   bumpWorkspace();
   return workspace;
+}
+
+export async function syncWorkspaceFromDisk(): Promise<LoadedWorkspace | null> {
+  const path = currentWorkspace?.path ?? (await readWorkspacePointer());
+  if (!path) {
+    return currentWorkspace;
+  }
+
+  const issue = await diagnoseWorkspace(path);
+  if (issue) {
+    await clearLoadedWorkspace(issue);
+    return null;
+  }
+
+  try {
+    const workspace = await readWorkspace(path);
+    const changed =
+      !currentWorkspace ||
+      currentWorkspace.path !== workspace.path ||
+      currentWorkspace.meta.id !== workspace.meta.id ||
+      currentWorkspace.meta.name !== workspace.meta.name;
+    currentWorkspace = workspace;
+    workspaceIssue.set(null);
+    if (changed) {
+      bumpWorkspace();
+    } else {
+      refreshLibrary();
+    }
+    return workspace;
+  } catch {
+    await clearLoadedWorkspace(await diagnoseWorkspace(path));
+    return null;
+  }
 }
 
 export async function loadConfiguredWorkspace(): Promise<LoadedWorkspace | null> {
@@ -196,6 +275,7 @@ export async function loadConfiguredWorkspace(): Promise<LoadedWorkspace | null>
   if (!path) {
     currentWorkspace = null;
     clearProjectCache();
+    workspaceIssue.set(null);
     return null;
   }
   try {
@@ -204,10 +284,10 @@ export async function loadConfiguredWorkspace(): Promise<LoadedWorkspace | null>
       clearProjectCache();
     }
     currentWorkspace = workspace;
+    workspaceIssue.set(null);
     return workspace;
   } catch {
-    currentWorkspace = null;
-    clearProjectCache();
+    await clearLoadedWorkspace(await diagnoseWorkspace(path));
     return null;
   }
 }
@@ -243,12 +323,28 @@ export async function openWorkspace(): Promise<LoadedWorkspace | null> {
 }
 
 async function requireWorkspace(): Promise<LoadedWorkspace> {
-  if (currentWorkspace) return currentWorkspace;
-  const workspace = await loadConfiguredWorkspace();
-  if (!workspace) {
+  const path = currentWorkspace?.path ?? (await readWorkspacePointer());
+  if (!path) {
     throw new Error("No workspace is configured.");
   }
-  return workspace;
+  try {
+    const workspace = await readWorkspace(path);
+    if (currentWorkspace?.path !== workspace.path) {
+      clearProjectCache();
+    }
+    currentWorkspace = workspace;
+    workspaceIssue.set(null);
+    return workspace;
+  } catch (error) {
+    await clearLoadedWorkspace(await diagnoseWorkspace(path));
+    throw error instanceof Error ? error : new Error(String(error));
+  }
+}
+
+async function requireProjectFolder(path: string): Promise<void> {
+  if (!(await exists(path))) {
+    throw new Error("This project folder is missing.");
+  }
 }
 
 async function readLibraryIndex(): Promise<LibraryIndex> {
@@ -338,6 +434,7 @@ async function writeProject(project: LoadedProject): Promise<LoadedProject> {
     })),
   };
   try {
+    await requireProjectFolder(project.path);
     await writeText(await joinPath(project.path, "project.json"), `${JSON.stringify(meta, null, 2)}\n`);
     await writeText(await joinPath(project.path, "library.bib"), bibtex);
   } catch (error) {
@@ -422,6 +519,7 @@ async function projectPathById(id: string): Promise<string> {
 }
 
 export async function loadProject(id: string): Promise<LoadedProject> {
+  await requireWorkspace();
   return loadProjectFromPath(await projectPathById(id));
 }
 
@@ -460,6 +558,9 @@ export async function createProject(name: string): Promise<LoadedProject> {
   const path = await joinPath(workspace.path, slugName(name));
   if (await exists(path)) {
     throw new Error("A folder with that project name already exists.");
+  }
+  if (!(await exists(workspace.path))) {
+    throw new Error("The workspace folder is missing.");
   }
   await mkdir(path);
   await mkdir(await joinPath(path, "snapshots"));
@@ -676,6 +777,7 @@ export async function saveSnapshot(projectId: string, name?: string): Promise<Pr
     name: name?.trim() || `State ${project.meta.snapshots.length + 1}`,
     created: nowIso(),
   };
+  await requireProjectFolder(project.path);
   const folder = await joinPath(project.path, "snapshots", snapshot.id);
   await mkdir(folder);
   await writeText(await joinPath(folder, "project.json"), `${JSON.stringify(project.meta, null, 2)}\n`);

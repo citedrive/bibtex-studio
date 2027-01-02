@@ -12,9 +12,13 @@ import { resetTags } from "../core/stores/tagStore";
 import { setEditorMode } from "../core/stores/editorModeStore";
 import { useSidebarRail } from "../features/app/layout/useSidebarRail";
 import { SidebarToggle } from "../features/app/layout/SidebarToggle";
+import { FolderPath } from "../components/folderPath/FolderPath";
+import { loadProject } from "../core/local/store";
+import { useLocalData } from "../core/local/hooks";
 
 function Project() {
-  const { title } = useParams();
+  const { uuid, title } = useParams();
+  const project = useLocalData(() => loadProject(uuid || ""), [uuid], !uuid);
   const [isViewExtended, setIsViewExtended] = useState<boolean>(false);
   const [editorOpen, setEditorOpen] = useState<boolean>(false);
   const [editorId, setEditorId] = useState<string | null>(null);
@@ -77,8 +81,19 @@ function Project() {
             />
           ) : null}
         </div>
-        <div className="sidebar-body flex-1">
-          <Groups />
+        <div className="sidebar-body flex-1 flex flex-col">
+          <div className="flex-1">
+            <Groups />
+          </div>
+          {project.data?.path ? (
+            <div style={{ padding: "16px 24px 24px" }}>
+              <FolderPath
+                path={project.data.path}
+                label={"Project folder"}
+                openLabel={"Open folder"}
+              />
+            </div>
+          ) : null}
         </div>
       </aside>
       <main className="main-card">

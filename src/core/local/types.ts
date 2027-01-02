@@ -58,6 +58,16 @@ export type LoadedWorkspace = {
   meta: WorkspaceFile;
 };
 
+export type WorkspaceIssueReason =
+  | "missing-folder"
+  | "missing-file"
+  | "invalid-file";
+
+export type WorkspaceIssue = {
+  path: string;
+  reason: WorkspaceIssueReason;
+};
+
 export type LoadedReference = {
   id: string;
   citationKey: string;
