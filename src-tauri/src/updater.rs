@@ -246,8 +246,8 @@ mod tests {
     #[test]
     fn parses_release_tags_and_skips_the_preview_channel() {
         assert_eq!(
-            parse_version("v0.1.0-alpha.3").map(|version| version.to_string()),
-            Some("0.1.0-alpha.3".to_string())
+            parse_version("v0.1.0-alpha.4").map(|version| version.to_string()),
+            Some("0.1.0-alpha.4".to_string())
         );
         assert!(parse_version(PREVIEW_TAG).is_none());
         assert!(parse_version("preview").is_none());
