@@ -50,11 +50,11 @@ Keep the same version in `package.json`, `src-tauri/tauri.conf.json`, and `src-t
 - Windows `.msi` and setup `.exe`. The MSI uses the numeric WiX version in `src-tauri/tauri.conf.json`, because Windows installers cannot use a pre-release label such as `alpha.1`.
 - Linux `.AppImage` and `.deb`
 
-The workflow creates a draft release. Review the files, then publish the draft. GitHub excludes pre-releases from the Latest channel, so `releases/latest/download/latest.json` stays empty while every CiteDrive release is an alpha. After a draft is published, the preview feed workflow copies that release's `latest.json` to the `preview` tag:
+The workflow creates a draft release. Review the files, then publish the draft as a full GitHub release, even while the app version is still an alpha. GitHub shows that latest release on the repository homepage. After a draft is published, the preview feed workflow copies that release's `latest.json` to the `preview` tag:
 
 `https://github.com/citedrive/citedrive/releases/download/preview/latest.json`
 
-The desktop app compares its version with the newest GitHub release, including pre-releases. If a newer version exists, the app shows a message, downloads the signed update, installs it, and restarts. If the GitHub releases API cannot be reached, the app falls back to the preview feed. If the in-app update does not appear or cannot be installed, download the files from the GitHub release and install them by hand.
+The desktop app compares its version with the newest GitHub release. If a newer version exists, the app shows a message, downloads the signed update, installs it, and restarts. If the GitHub releases API cannot be reached, the app falls back to the preview feed. If the in-app update does not appear or cannot be installed, download the files from the GitHub release and install them by hand.
 
 The first build that contains the updater must still be installed by hand. Later releases can update automatically. Automatic updates use the macOS `.app` bundle, the Windows setup `.exe`, and the Linux AppImage. A `.deb` install does not replace itself. After this preview feed lands on `main`, run the **Preview feed** workflow once so the `preview` tag exists for the current alpha.
 

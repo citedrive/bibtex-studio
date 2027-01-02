@@ -85,7 +85,7 @@ jobs:
             - Windows `.msi` and setup `.exe`
             - Linux `.AppImage` and `.deb`
 
-            This GitHub release is a pre-release. Installed copies that already include the updater look up pre-releases and can update automatically. If the in-app update does not appear or cannot be installed, download the files from this release and install them by hand.
+            Installed copies that already include the updater look up the newest GitHub release and can update automatically. If the in-app update does not appear or cannot be installed, download the files from this release and install them by hand.
 
             The first build that contains the updater still has to be installed by hand. A `.deb` install does not replace itself.
 
@@ -94,5 +94,5 @@ jobs:
             Authors: CiteDrive INC, Gareth Bilaney, Derek Edwards, and Wolf Kirchhof.
             License: AGPL-3.0.
           releaseDraft: true
-          prerelease: true
+          prerelease: false
           args: ${{ matrix.args }}
