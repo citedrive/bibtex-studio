@@ -91,13 +91,21 @@ export type FileStat = {
   size: number;
 };
 
-function browserStamp(contents: string): FileStat {
-  let hash = 2166136261;
-  for (let index = 0; index < contents.length; index += 1) {
-    hash ^= contents.charCodeAt(index);
-    hash = Math.imul(hash, 16777619);
+function browserMtimeKey(path: string): string {
+  return `${browserKey(path)}:mtime`;
+}
+
+function touchBrowserMtime(path: string, modifiedMs = Date.now()) {
+  localStorage.setItem(browserMtimeKey(path), String(modifiedMs));
+}
+
+function browserStamp(path: string, contents: string): FileStat {
+  const stored = Number(localStorage.getItem(browserMtimeKey(path)));
+  const modifiedMs = Number.isFinite(stored) && stored > 0 ? stored : Date.now();
+  if (!(Number.isFinite(stored) && stored > 0)) {
+    touchBrowserMtime(path, modifiedMs);
   }
-  return { modifiedMs: hash >>> 0, size: contents.length };
+  return { modifiedMs, size: contents.length };
 }
 
 export async function statFile(path: string): Promise<FileStat | null> {
@@ -110,7 +118,7 @@ export async function statFile(path: string): Promise<FileStat | null> {
     }
   }
   const value = localStorage.getItem(browserKey(path));
-  return value === null ? null : browserStamp(value);
+  return value === null ? null : browserStamp(path, value);
 }
 
 export async function exists(path: string): Promise<boolean> {
@@ -150,11 +158,52 @@ export async function writeText(path: string, contents: string): Promise<void> {
     return;
   }
   localStorage.setItem(browserKey(path), contents);
+  touchBrowserMtime(path);
   const paths = browserIndex();
   if (!paths.includes(path)) {
     paths.push(path);
     writeBrowserIndex(paths);
   }
+}
+
+export async function removeFile(path: string): Promise<void> {
+  if (isTauri()) {
+    await invoke("remove_file", { path });
+    return;
+  }
+  localStorage.removeItem(browserKey(path));
+  localStorage.removeItem(browserMtimeKey(path));
+  writeBrowserIndex(browserIndex().filter((entry) => entry !== path));
+}
+
+export async function renamePath(from: string, to: string): Promise<void> {
+  if (isTauri()) {
+    await invoke("rename_path", { from, to });
+    return;
+  }
+  const prefix = `${from}/`;
+  for (const entry of browserIndex()) {
+    if (entry === from || entry.startsWith(prefix)) {
+      const next = entry === from ? to : `${to}/${entry.slice(prefix.length)}`;
+      const value = localStorage.getItem(browserKey(entry));
+      if (value !== null) {
+        localStorage.setItem(browserKey(next), value);
+        localStorage.removeItem(browserKey(entry));
+        const mtime = localStorage.getItem(browserMtimeKey(entry));
+        if (mtime !== null) {
+          localStorage.setItem(browserMtimeKey(next), mtime);
+        }
+        localStorage.removeItem(browserMtimeKey(entry));
+      }
+    }
+  }
+  writeBrowserIndex(
+    browserIndex().map((entry) => {
+      if (entry === from) return to;
+      if (entry.startsWith(prefix)) return `${to}/${entry.slice(prefix.length)}`;
+      return entry;
+    }),
+  );
 }
 
 export async function removeDir(path: string): Promise<void> {
@@ -166,6 +215,7 @@ export async function removeDir(path: string): Promise<void> {
   for (const entry of browserIndex()) {
     if (entry === path || entry.startsWith(prefix)) {
       localStorage.removeItem(browserKey(entry));
+      localStorage.removeItem(browserMtimeKey(entry));
     }
   }
   writeBrowserIndex(browserIndex().filter((entry) => entry !== path && !entry.startsWith(prefix)));

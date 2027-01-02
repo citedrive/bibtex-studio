@@ -10,21 +10,20 @@ A CiteDrive Workspace is the root folder for every project:
 
 ```text
 Research/
-  workspace.json
   Thesis/
-    project.json
     library.bib
+    citedrive.json
     snapshots/
       <state-id>/
-        project.json
         library.bib
+        citedrive.json
 ```
 
-`workspace.json` stores the workspace id, name, and creation time. Each project folder still holds `project.json`, `library.bib`, and `snapshots/`.
+The workspace name is the folder name. Each project is a subfolder with `library.bib`. `citedrive.json` is written only when the project has groups or snapshots. Older workspaces that still contain `workspace.json` or `project.json` are migrated on open: groups and snapshots move into `citedrive.json`, and the old JSON files are removed.
 
-On first launch, or when the saved path is missing or invalid, the app shows a setup screen with **Create Workspace** and **Open Workspace**. The chosen path is stored in the application data directory as `workspace-pointer.json` and loaded automatically on later launches.
+On first launch, or when the saved path is missing, the app shows a setup screen with **Create Workspace** and **Open Workspace**. The chosen path is stored in the application data directory as `workspace-pointer.json` and loaded automatically on later launches.
 
-The desktop app watches the workspace folder and reloads when files change on disk, including `workspace.json`, project folders, `project.json`, and `library.bib`. It also checks that folder again when the window comes back into focus and before it lists or writes projects. If the folder was moved, renamed, or deleted, or if `workspace.json` is missing, CiteDrive returns to setup and does not recreate the old path. Open the workspace from its current folder, or restore `workspace.json`, to continue.
+The desktop app watches the workspace folder and reloads when files change on disk, including project folders, `library.bib`, and `citedrive.json`. It also checks that folder again when the window comes back into focus and before it lists or writes projects. If the folder was moved, renamed, or deleted, CiteDrive returns to setup and does not recreate the old path. Open the workspace from its current folder to continue.
 
 The dashboard shows the workspace folder path. **Open folder** opens that folder in Finder, File Explorer, or the desktop file manager. A project screen shows the project folder the same way. Settings also includes **Open workspace folder**.
 
@@ -90,7 +89,7 @@ Open **Integrations → Overleaf**, choose a project, and pick a method.
 - **GitHub Sync** is a premium Overleaf feature. Push to the linked GitHub repository, then pull in Overleaf.
 - **Tunnel** serves the bibliography on a public URL while this computer stays on. If `cloudflared` is installed, the app can start a temporary Cloudflare URL. The JabRef server is not exposed.
 
-GitHub can be connected with the GitHub CLI login, a pasted token, or a GitHub App device login when `CITEDRIVE_GITHUB_CLIENT_ID` is set. The previous name `BIBTEX_STUDIO_GITHUB_CLIENT_ID` still works. Tokens stay in the application data directory, not in `project.json`. Overleaf’s **From External URL** command cannot fetch `127.0.0.1`, because Overleaf’s servers cannot reach this computer.
+GitHub can be connected with the GitHub CLI login, a pasted token, or a GitHub App device login when `CITEDRIVE_GITHUB_CLIENT_ID` is set. The previous name `BIBTEX_STUDIO_GITHUB_CLIENT_ID` still works. Tokens stay in the application data directory, not in the project folder. Overleaf’s **From External URL** command cannot fetch `127.0.0.1`, because Overleaf’s servers cannot reach this computer.
 
 ## Design
 

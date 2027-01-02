@@ -478,45 +478,31 @@ fn list_projects(data_dir: &Path) -> Vec<Value> {
         if name.starts_with('.') {
             continue;
         }
-        let meta_path = path.join("project.json");
-        let Ok(raw) = fs::read_to_string(meta_path) else {
+        let has_library = path.join("library.bib").exists()
+            || path.join("project.json").exists()
+            || path.join("citedrive.json").exists();
+        if !has_library {
             continue;
-        };
-        let Ok(meta) = serde_json::from_str::<Value>(&raw) else {
-            continue;
-        };
-        if let (Some(id), Some(project_name)) = (
-            meta.get("id").and_then(Value::as_str),
-            meta.get("name").and_then(Value::as_str),
-        ) {
-            projects.push(json!({
-                "id": id,
-                "name": project_name,
-                "path": path.to_string_lossy(),
-            }));
         }
+        projects.push(json!({
+            "id": name,
+            "name": name,
+            "path": path.to_string_lossy(),
+        }));
     }
     projects
 }
 
 fn import_selected(project_path: &Path, entries: &[PreviewEntry]) -> Result<usize, String> {
-    let meta_path = project_path.join("project.json");
     let bib_path = project_path.join("library.bib");
-    let raw = fs::read_to_string(&meta_path).map_err(|error| error.to_string())?;
-    let mut meta: Value = serde_json::from_str(&raw).map_err(|error| error.to_string())?;
+    if !project_path.is_dir() {
+        return Err("Project not found.".to_string());
+    }
     let existing = fs::read_to_string(&bib_path).unwrap_or_default();
     let mut used = HashMap::new();
     for entry in preview_entries(&existing) {
         used.insert(entry.citation_key, ());
     }
-    if let Some(references) = meta.get("references").and_then(Value::as_array) {
-        for reference in references {
-            if let Some(key) = reference.get("citationKey").and_then(Value::as_str) {
-                used.insert(key.to_string(), ());
-            }
-        }
-    }
-    let created = now_iso();
     let mut appended = Vec::new();
     for entry in entries {
         let citation_key = unique_key(if entry.citation_key.is_empty() { "untitled" } else { &entry.citation_key }, &used);
@@ -526,7 +512,7 @@ fn import_selected(project_path: &Path, entries: &[PreviewEntry]) -> Result<usiz
         } else {
             entry.bibtex.replacen(&entry.citation_key, &citation_key, 1)
         };
-        appended.push((Uuid::new_v4().to_string(), citation_key, bibtex));
+        appended.push((citation_key, bibtex));
     }
     let mut next_bib = existing.trim_end().to_string();
     if !next_bib.is_empty() && !appended.is_empty() {
@@ -535,7 +521,7 @@ fn import_selected(project_path: &Path, entries: &[PreviewEntry]) -> Result<usiz
     next_bib.push_str(
         &appended
             .iter()
-            .map(|(_, _, bibtex)| bibtex.as_str())
+            .map(|(_, bibtex)| bibtex.as_str())
             .collect::<Vec<_>>()
             .join("\n\n"),
     );
@@ -543,24 +529,6 @@ fn import_selected(project_path: &Path, entries: &[PreviewEntry]) -> Result<usiz
         next_bib.push('\n');
     }
     fs::write(&bib_path, next_bib).map_err(|error| error.to_string())?;
-    if let Some(object) = meta.as_object_mut() {
-        object.insert("modified".to_string(), json!(created));
-        let mut references = object
-            .get("references")
-            .and_then(Value::as_array)
-            .cloned()
-            .unwrap_or_default();
-        for (id, citation_key, _) in &appended {
-            references.push(json!({
-                "id": id,
-                "citationKey": citation_key,
-                "created": created,
-            }));
-        }
-        object.insert("references".to_string(), Value::Array(references));
-    }
-    fs::write(meta_path, format!("{}\n", serde_json::to_string_pretty(&meta).unwrap()))
-        .map_err(|error| error.to_string())?;
     Ok(appended.len())
 }
 

@@ -16,20 +16,6 @@ const port = 23121;
 const workspace = mkdtempSync(join(tmpdir(), "jabref-bridge-"));
 const projectPath = join(workspace, "Thesis");
 mkdirSync(projectPath);
-writeFileSync(
-  join(projectPath, "project.json"),
-  `${JSON.stringify({
-    version: 1,
-    id: "project-1",
-    name: "Thesis",
-    created: "2026-12-26T00:00:00.000Z",
-    modified: "2026-12-26T00:00:00.000Z",
-    bibtexFile: "library.bib",
-    lists: [],
-    references: [],
-    snapshots: [],
-  }, null, 2)}\n`,
-);
 writeFileSync(join(projectPath, "library.bib"), "");
 
 const started = await listenJabRefBridge(port, { workspacePath: workspace });
@@ -98,7 +84,7 @@ try {
   const complete = await fetch(`${origin}/jabref/complete`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ projectId: "project-1", citationKeys: ["knuth1984"] }),
+    body: JSON.stringify({ projectId: "Thesis", citationKeys: ["knuth1984"] }),
   });
   const completed = await complete.json();
   assert(complete.ok && completed.success && completed.importedCount === 1, "complete failed");

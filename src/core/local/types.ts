@@ -29,17 +29,10 @@ export type ProjectFile = {
   snapshots: ProjectSnapshot[];
 };
 
-export type LibraryEntry = {
-  id: string;
-  name: string;
-  path: string;
-  created: string;
-  modified: string;
-};
-
-export type LibraryIndex = {
+export type CiteDriveFile = {
   version: 1;
-  projects: LibraryEntry[];
+  lists: ProjectList[];
+  snapshots: ProjectSnapshot[];
 };
 
 export type WorkspaceFile = {
@@ -58,10 +51,7 @@ export type LoadedWorkspace = {
   meta: WorkspaceFile;
 };
 
-export type WorkspaceIssueReason =
-  | "missing-folder"
-  | "missing-file"
-  | "invalid-file";
+export type WorkspaceIssueReason = "missing-folder";
 
 export type WorkspaceIssue = {
   path: string;

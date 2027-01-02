@@ -159,28 +159,22 @@ function listDiskProjects(workspacePath) {
     .filter((entry) => entry.isDirectory() && !entry.name.startsWith("."))
     .flatMap((entry) => {
       const projectPath = join(workspacePath, entry.name);
-      const metaPath = join(projectPath, "project.json");
-      if (!existsSync(metaPath)) return [];
-      const meta = readJson(metaPath, null);
-      if (!meta?.id || !meta?.name) return [];
-      return [{ id: meta.id, name: meta.name, path: projectPath }];
+      const hasLibrary =
+        existsSync(join(projectPath, "library.bib")) ||
+        existsSync(join(projectPath, "project.json")) ||
+        existsSync(join(projectPath, "citedrive.json"));
+      if (!hasLibrary) return [];
+      return [{ id: entry.name, name: entry.name, path: projectPath }];
     });
 }
 
 function importIntoDiskProject(projectPath, entries) {
-  const metaPath = join(projectPath, "project.json");
   const bibPath = join(projectPath, "library.bib");
-  const meta = readJson(metaPath, null);
-  if (!meta) {
+  if (!existsSync(projectPath)) {
     throw new Error("Project not found.");
   }
   const existing = existsSync(bibPath) ? readFileSync(bibPath, "utf8") : "";
-  const used = new Set(
-    previewEntries(existing).map((entry) => entry.citationKey).concat(
-      (meta.references ?? []).map((item) => item.citationKey),
-    ),
-  );
-  const created = new Date().toISOString();
+  const used = new Set(previewEntries(existing).map((entry) => entry.citationKey));
   const appended = [];
   for (const entry of entries) {
     const citationKey = uniqueKey(entry.citationKey || "untitled", used);
@@ -190,26 +184,14 @@ function importIntoDiskProject(projectPath, entries) {
         ? entry.bibtex
         : entry.bibtex.replace(entry.citationKey, citationKey);
     appended.push({
-      id: randomUUID(),
       citationKey,
-      created,
       bibtex,
     });
   }
   const nextBib = `${existing.trim()}${existing.trim() && appended.length ? "\n\n" : ""}${appended
     .map((item) => item.bibtex)
     .join("\n\n")}${appended.length ? "\n" : ""}`;
-  meta.modified = created;
-  meta.references = [
-    ...(meta.references ?? []),
-    ...appended.map((item) => ({
-      id: item.id,
-      citationKey: item.citationKey,
-      created: item.created,
-    })),
-  ];
   writeFileSync(bibPath, nextBib);
-  writeJson(metaPath, meta);
   return appended.length;
 }
 
