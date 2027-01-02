@@ -13,7 +13,8 @@ import Switch from "../../components/switch/Switch";
 import { useTheme } from "../theme/hooks/useTheme";
 import { useStore } from "@nanostores/react";
 import { bibtexModeStore } from "../../core/stores/bibtexModeStore";
-import { loadProject, workspaceSetupRequested } from "../../core/local/store";
+import { getWorkspace, loadProject, workspaceSetupRequested } from "../../core/local/store";
+import { openFolder } from "../../core/local/storage";
 import DialogContent from "../prompt-bar/components/DialogContent";
 import { JabRefServerPanel } from "../jabref/JabRefServerPanel";
 import styles from "../prompt-bar/styles.module.css";
@@ -26,6 +27,19 @@ export function Settings() {
   const [jabrefOpen, setJabrefOpen] = useState(false);
   const toggleBibTeXMode = () => {
     bibtexModeStore.set(!isBibLaTeX);
+  };
+
+  const openWorkspaceFolder = async () => {
+    const workspace = getWorkspace();
+    if (!workspace) return;
+    try {
+      await openFolder(workspace.path);
+    } catch (error) {
+      window.alertToast(
+        error instanceof Error ? error.message : String(error),
+        "error",
+      );
+    }
   };
 
   const downloadLibrary = async () => {
@@ -170,6 +184,12 @@ export function Settings() {
             </Link>
           </DropdownMenu.Item>
           <DropdownSeperator />
+          <DropdownMenu.Item
+            className={dropdownStyles.DropdownItem}
+            onSelect={() => void openWorkspaceFolder()}
+          >
+            {"Open workspace folder"}
+          </DropdownMenu.Item>
           <DropdownMenu.Item
             className={dropdownStyles.DropdownItem}
             onSelect={() => workspaceSetupRequested.set(true)}

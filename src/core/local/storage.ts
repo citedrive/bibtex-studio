@@ -191,6 +191,57 @@ export async function copyDir(from: string, to: string): Promise<void> {
   }
 }
 
+export async function openFolder(path: string): Promise<void> {
+  if (!isTauri()) {
+    throw new Error("Opening a folder needs the desktop app.");
+  }
+  await invoke("open_path", { path });
+}
+
+export async function startWorkspaceWatch(
+  path: string,
+  onChange: () => void,
+): Promise<() => void> {
+  let timer: number | undefined;
+  const schedule = () => {
+    if (timer !== undefined) window.clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      timer = undefined;
+      onChange();
+    }, 80);
+  };
+
+  if (!isTauri()) {
+    const poll = window.setInterval(onChange, 1000);
+    return () => {
+      window.clearInterval(poll);
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
+  }
+
+  let watchId: number;
+  try {
+    watchId = await invoke<number>("watch_workspace", { path });
+  } catch {
+    const poll = window.setInterval(onChange, 1000);
+    return () => {
+      window.clearInterval(poll);
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
+  }
+
+  const { listen } = await import("@tauri-apps/api/event");
+  const unlisten = await listen("workspace-changed", () => {
+    schedule();
+  });
+
+  return () => {
+    unlisten();
+    if (timer !== undefined) window.clearTimeout(timer);
+    void invoke("unwatch_workspace", { id: watchId });
+  };
+}
+
 export async function readDir(path: string): Promise<string[]> {
   if (isTauri()) {
     return invoke<string[]>("read_dir", { path });

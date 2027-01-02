@@ -27,6 +27,7 @@ ureq = { version = "3.6.0", features = ["json"] }
 tauri-plugin-process = "2.4.0"
 semver = "1.0.28"
 url = "2.5.9"
+notify = "9.0.1"
 
 [target.'cfg(any(target_os = "macos", windows, target_os = "linux"))'.dependencies]
 tauri-plugin-updater = "2.14.1"

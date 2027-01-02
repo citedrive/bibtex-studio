@@ -6,9 +6,11 @@ import CopyIcon from "../../../assets/icons/CopyIcon";
 import { useParams } from "react-router-dom";
 import { loadProject } from "../../../core/local/store";
 import { useEffect } from "react";
+import { openFolder } from "../../../core/local/storage";
 
 export default function ExportProject({ onClose }: { onClose: () => void }) {
   const [copied, setCopied] = useState(false);
+  const [opening, setOpening] = useState(false);
   const [path, setPath] = useState("");
   const { uuid } = useParams();
 
@@ -24,6 +26,21 @@ export default function ExportProject({ onClose }: { onClose: () => void }) {
       setTimeout(() => setCopied(false), 2000);
     } catch (error) {
       window.alertToast(`Failed to copy path: ${error}`, "error");
+    }
+  };
+
+  const handleOpen = async () => {
+    if (!path) return;
+    setOpening(true);
+    try {
+      await openFolder(path);
+    } catch (error) {
+      window.alertToast(
+        error instanceof Error ? error.message : String(error),
+        "error",
+      );
+    } finally {
+      setOpening(false);
     }
   };
 
@@ -61,7 +78,14 @@ export default function ExportProject({ onClose }: { onClose: () => void }) {
         </div>
       </div>
 
-      <div className="flex justify-end" style={{ margin: 24 }}>
+      <div className="flex justify-end gap-8" style={{ margin: 24 }}>
+        <Button
+          label={"Open folder"}
+          size="md"
+          loading={opening}
+          disabled={!path || opening}
+          onClick={() => void handleOpen()}
+        />
         <Button label={"Close"} size="md" onClick={onClose} />
       </div>
     </>

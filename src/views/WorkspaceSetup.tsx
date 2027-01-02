@@ -12,6 +12,7 @@ import {
   workspaceIssueMessage,
 } from "../core/local/store";
 import type { LoadedWorkspace, WorkspaceIssue } from "../core/local/types";
+import { openFolder } from "../core/local/storage";
 
 type WorkspaceSetupProps = {
   issue: WorkspaceIssue | null;
@@ -120,6 +121,22 @@ export default function WorkspaceSetup({ issue, onReady }: WorkspaceSetupProps) 
               >
                 {issue.path}
               </p>
+              {issue.reason !== "missing-folder" ? (
+                <div>
+                  <Button
+                    size="md"
+                    label={"Open folder"}
+                    onClick={() => {
+                      void openFolder(issue.path).catch((error: unknown) => {
+                        window.alertToast(
+                          error instanceof Error ? error.message : String(error),
+                          "error",
+                        );
+                      });
+                    }}
+                  />
+                </div>
+              ) : null}
             </div>
           ) : null}
 

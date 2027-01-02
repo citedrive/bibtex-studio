@@ -237,6 +237,39 @@ async function persistWorkspace(workspace: LoadedWorkspace): Promise<LoadedWorks
   return workspace;
 }
 
+export async function syncWorkspaceFromDisk(): Promise<LoadedWorkspace | null> {
+  const path = currentWorkspace?.path ?? (await readWorkspacePointer());
+  if (!path) {
+    return currentWorkspace;
+  }
+
+  const issue = await diagnoseWorkspace(path);
+  if (issue) {
+    await clearLoadedWorkspace(issue);
+    return null;
+  }
+
+  try {
+    const workspace = await readWorkspace(path);
+    const changed =
+      !currentWorkspace ||
+      currentWorkspace.path !== workspace.path ||
+      currentWorkspace.meta.id !== workspace.meta.id ||
+      currentWorkspace.meta.name !== workspace.meta.name;
+    currentWorkspace = workspace;
+    workspaceIssue.set(null);
+    if (changed) {
+      bumpWorkspace();
+    } else {
+      refreshLibrary();
+    }
+    return workspace;
+  } catch {
+    await clearLoadedWorkspace(await diagnoseWorkspace(path));
+    return null;
+  }
+}
+
 export async function loadConfiguredWorkspace(): Promise<LoadedWorkspace | null> {
   const path = await readWorkspacePointer();
   if (!path) {
