@@ -8,7 +8,7 @@
     "Derek Edwards",
     "Wolf Kirchhof"
   ],
-  "version": "0.1.0-alpha.3",
+  "version": "0.1.0-alpha.4",
   "type": "module",
   "packageManager": "pnpm@12.29.0",
   "engines": {

@@ -80,6 +80,8 @@ jobs:
           releaseBody: |
             CiteDrive v__VERSION__ is the offline desktop app from [CiteDrive](https://citedrive.com).
 
+            This release stores projects as folders with `library.bib`, shows workspace and project paths, reloads when files change on disk, and returns to setup if the workspace folder is moved or deleted.
+
             Desktop builds:
             - macOS Apple Silicon and Intel `.dmg`
             - Windows `.msi` and setup `.exe`
