@@ -178,7 +178,7 @@ export default function WorkspaceSetup({ issue, onReady }: WorkspaceSetupProps) 
               {"Open Workspace"}
             </h2>
             <p className="fs-12" style={{ color: "var(--clr-text-muted)", margin: 0 }}>
-              {"Select a folder that already contains workspace.json."}
+              {"Select the workspace folder that holds your project folders."}
             </p>
             <div>
               <Button

@@ -118,6 +118,20 @@ fn remove_dir(path: String) -> Result<(), String> {
     Ok(())
 }
 
+#[tauri::command]
+fn remove_file(path: String) -> Result<(), String> {
+    let target = path_buf(&path);
+    if target.exists() {
+        fs::remove_file(target).map_err(|error| error.to_string())?;
+    }
+    Ok(())
+}
+
+#[tauri::command]
+fn rename_path(from: String, to: String) -> Result<(), String> {
+    fs::rename(path_buf(&from), path_buf(&to)).map_err(|error| error.to_string())
+}
+
 fn copy_dir_all(from: &Path, to: &Path) -> Result<(), String> {
     fs::create_dir_all(to).map_err(|error| error.to_string())?;
     for entry in fs::read_dir(from).map_err(|error| error.to_string())? {
@@ -358,6 +372,8 @@ pub fn run() {
             read_text,
             write_text,
             remove_dir,
+            remove_file,
+            rename_path,
             copy_dir,
             read_dir,
             jabref_server_status,

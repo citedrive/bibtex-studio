@@ -11,18 +11,20 @@ import {
   readDir,
   readText,
   removeDir,
+  removeFile,
+  renamePath,
   statFile,
   writeText,
   type FileStat,
 } from "./storage";
 import type {
-  LibraryIndex,
+  CiteDriveFile,
   LoadedProject,
   LoadedReference,
   LoadedWorkspace,
   ProjectFile,
+  ProjectList,
   ProjectSnapshot,
-  WorkspaceFile,
   WorkspaceIssue,
   WorkspacePointer,
 } from "./types";
@@ -35,7 +37,7 @@ export const workspaceIssue = atom<WorkspaceIssue | null>(null);
 let currentWorkspace: LoadedWorkspace | null = null;
 
 type ProjectStamp = {
-  json: FileStat;
+  json: FileStat | null;
   bib: FileStat | null;
 };
 
@@ -48,28 +50,26 @@ const projectCache = new Map<string, CachedProject>();
 const projectPathByIdCache = new Map<string, string>();
 const projectLoads = new Map<string, Promise<LoadedProject>>();
 
-function stampsEqual(left: ProjectStamp, right: ProjectStamp): boolean {
-  const bibEqual =
-    left.bib === null && right.bib === null
-      ? true
-      : Boolean(
-          left.bib &&
-            right.bib &&
-            left.bib.modifiedMs === right.bib.modifiedMs &&
-            left.bib.size === right.bib.size,
-        );
-  return (
-    left.json.modifiedMs === right.json.modifiedMs &&
-    left.json.size === right.json.size &&
-    bibEqual
+function stampEqual(left: FileStat | null, right: FileStat | null): boolean {
+  if (left === null && right === null) return true;
+  return Boolean(
+    left &&
+      right &&
+      left.modifiedMs === right.modifiedMs &&
+      left.size === right.size,
   );
 }
 
+function stampsEqual(left: ProjectStamp, right: ProjectStamp): boolean {
+  return stampEqual(left.json, right.json) && stampEqual(left.bib, right.bib);
+}
+
 async function readProjectStamp(path: string): Promise<ProjectStamp | null> {
-  const json = await statFile(await joinPath(path, "project.json"));
-  if (!json) return null;
   const bib = await statFile(await joinPath(path, "library.bib"));
-  return { json, bib };
+  const json = await statFile(await joinPath(path, "citedrive.json"));
+  const legacy = await statFile(await joinPath(path, "project.json"));
+  if (!bib && !legacy) return null;
+  return { json: json ?? legacy, bib };
 }
 
 function rememberCachedProject(project: LoadedProject, stamp: ProjectStamp) {
@@ -115,8 +115,12 @@ function newId(): string {
   return crypto.randomUUID();
 }
 
-function emptyProject(id: string, name: string): ProjectFile {
-  const created = nowIso();
+function folderName(path: string): string {
+  const parts = path.replace(/\\/g, "/").split("/").filter(Boolean);
+  return parts[parts.length - 1] || path;
+}
+
+function emptyProject(id: string, name: string, created = nowIso()): ProjectFile {
   return {
     version: 1,
     id,
@@ -130,10 +134,21 @@ function emptyProject(id: string, name: string): ProjectFile {
   };
 }
 
+function emptyCiteDriveFile(): CiteDriveFile {
+  return { version: 1, lists: [], snapshots: [] };
+}
+
 async function libraryIndexPath(): Promise<string> {
   const root = await appDataDir();
   await mkdir(root);
   return joinPath(root, "library.json");
+}
+
+async function removeLibraryIndex(): Promise<void> {
+  const path = await libraryIndexPath();
+  if (await exists(path)) {
+    await removeFile(path);
+  }
 }
 
 async function workspacePointerPath(): Promise<string> {
@@ -160,12 +175,6 @@ async function writeWorkspacePointer(workspacePath: string): Promise<void> {
   );
 }
 
-function isWorkspaceFile(value: unknown): value is WorkspaceFile {
-  if (!value || typeof value !== "object") return false;
-  const file = value as WorkspaceFile;
-  return file.version === 1 && Boolean(file.id) && Boolean(file.name);
-}
-
 export function getWorkspace(): LoadedWorkspace | null {
   return currentWorkspace;
 }
@@ -174,18 +183,6 @@ export async function diagnoseWorkspace(path: string): Promise<WorkspaceIssue | 
   if (!(await exists(path))) {
     return { path, reason: "missing-folder" };
   }
-  const filePath = await joinPath(path, "workspace.json");
-  if (!(await exists(filePath))) {
-    return { path, reason: "missing-file" };
-  }
-  try {
-    const meta = JSON.parse(await readText(filePath)) as unknown;
-    if (!isWorkspaceFile(meta)) {
-      return { path, reason: "invalid-file" };
-    }
-  } catch {
-    return { path, reason: "invalid-file" };
-  }
   return null;
 }
 
@@ -193,10 +190,7 @@ export function workspaceIssueMessage(issue: WorkspaceIssue): string {
   if (issue.reason === "missing-folder") {
     return "The saved workspace folder is missing. It may have been moved, renamed, or deleted. Open the folder at its current location, or create a new workspace.";
   }
-  if (issue.reason === "missing-file") {
-    return "This workspace folder is missing workspace.json. Restore that file, then open the folder again. Project folders in this directory are unchanged.";
-  }
-  return "workspace.json is not valid. Open a workspace folder that contains a valid workspace.json.";
+  return "The saved workspace folder is missing. It may have been moved, renamed, or deleted. Open the folder at its current location, or create a new workspace.";
 }
 
 async function clearLoadedWorkspace(issue: WorkspaceIssue | null): Promise<void> {
@@ -209,20 +203,37 @@ async function clearLoadedWorkspace(issue: WorkspaceIssue | null): Promise<void>
   }
 }
 
+async function migrateWorkspace(path: string): Promise<void> {
+  const legacyWorkspace = await joinPath(path, "workspace.json");
+  if (await exists(legacyWorkspace)) {
+    await removeFile(legacyWorkspace);
+  }
+  await removeLibraryIndex();
+  const names = await readDir(path);
+  for (const name of names) {
+    if (name.startsWith(".")) continue;
+    const projectPath = await joinPath(path, name);
+    if (await isProjectFolder(projectPath)) {
+      await migrateProjectFolder(projectPath);
+    }
+  }
+}
+
 export async function readWorkspace(path: string): Promise<LoadedWorkspace> {
   const issue = await diagnoseWorkspace(path);
-  if (issue?.reason === "missing-folder" || issue?.reason === "missing-file") {
-    throw new Error("This folder is not a CiteDrive workspace. workspace.json is missing.");
+  if (issue) {
+    throw new Error("This workspace folder is missing.");
   }
-  if (issue?.reason === "invalid-file") {
-    throw new Error("This workspace file is not valid.");
-  }
-  const filePath = await joinPath(path, "workspace.json");
-  const meta = JSON.parse(await readText(filePath)) as unknown;
-  if (!isWorkspaceFile(meta)) {
-    throw new Error("This workspace file is not valid.");
-  }
-  return { path, meta };
+  await migrateWorkspace(path);
+  return {
+    path,
+    meta: {
+      version: 1,
+      id: path,
+      name: folderName(path),
+      created: "",
+    },
+  };
 }
 
 async function persistWorkspace(workspace: LoadedWorkspace): Promise<LoadedWorkspace> {
@@ -306,14 +317,7 @@ export async function createWorkspace(name: string): Promise<LoadedWorkspace> {
     throw new Error("A folder with that workspace name already exists.");
   }
   await mkdir(path);
-  const meta: WorkspaceFile = {
-    version: 1,
-    id: newId(),
-    name: trimmed,
-    created: nowIso(),
-  };
-  await writeText(await joinPath(path, "workspace.json"), `${JSON.stringify(meta, null, 2)}\n`);
-  return persistWorkspace({ path, meta });
+  return persistWorkspace(await readWorkspace(path));
 }
 
 export async function openWorkspace(): Promise<LoadedWorkspace | null> {
@@ -347,70 +351,97 @@ async function requireProjectFolder(path: string): Promise<void> {
   }
 }
 
-async function readLibraryIndex(): Promise<LibraryIndex> {
-  const path = await libraryIndexPath();
-  if (!(await exists(path))) {
-    return { version: 1, projects: [] };
+async function isProjectFolder(path: string): Promise<boolean> {
+  return (
+    (await exists(await joinPath(path, "library.bib"))) ||
+    (await exists(await joinPath(path, "project.json"))) ||
+    (await exists(await joinPath(path, "citedrive.json")))
+  );
+}
+
+function remapListIds(lists: ProjectList[], idToKey: Map<string, string>): ProjectList[] {
+  return lists.map((list) => ({
+    ...list,
+    referenceIds: list.referenceIds.map((id) => idToKey.get(id) ?? id),
+  }));
+}
+
+async function readLegacyProject(path: string): Promise<ProjectFile | null> {
+  const jsonPath = await joinPath(path, "project.json");
+  if (!(await exists(jsonPath))) return null;
+  try {
+    return JSON.parse(await readText(jsonPath)) as ProjectFile;
+  } catch {
+    return null;
   }
-  return JSON.parse(await readText(path)) as LibraryIndex;
 }
 
-async function writeLibraryIndex(index: LibraryIndex): Promise<void> {
-  await writeText(await libraryIndexPath(), `${JSON.stringify(index, null, 2)}\n`);
+async function readCiteDriveFile(path: string): Promise<CiteDriveFile> {
+  const jsonPath = await joinPath(path, "citedrive.json");
+  if (!(await exists(jsonPath))) return emptyCiteDriveFile();
+  try {
+    const value = JSON.parse(await readText(jsonPath)) as CiteDriveFile;
+    return {
+      version: 1,
+      lists: Array.isArray(value.lists) ? value.lists : [],
+      snapshots: Array.isArray(value.snapshots) ? value.snapshots : [],
+    };
+  } catch {
+    return emptyCiteDriveFile();
+  }
 }
 
-async function rememberProject(project: LoadedProject): Promise<void> {
-  const index = await readLibraryIndex();
-  const next = index.projects.filter((entry) => entry.id !== project.meta.id);
-  next.unshift({
-    id: project.meta.id,
-    name: project.meta.name,
-    path: project.path,
-    created: project.meta.created,
-    modified: project.meta.modified,
-  });
-  await writeLibraryIndex({ version: 1, projects: next });
+async function writeCiteDriveFile(path: string, file: CiteDriveFile): Promise<void> {
+  const jsonPath = await joinPath(path, "citedrive.json");
+  if (file.lists.length === 0 && file.snapshots.length === 0) {
+    if (await exists(jsonPath)) await removeFile(jsonPath);
+    return;
+  }
+  await writeText(jsonPath, `${JSON.stringify(file, null, 2)}\n`);
 }
 
-async function forgetProject(id: string): Promise<void> {
-  const index = await readLibraryIndex();
-  await writeLibraryIndex({
+async function migrateSnapshotFolder(folder: string, idToKey: Map<string, string>): Promise<void> {
+  const legacy = await readLegacyProject(folder);
+  if (!legacy) return;
+  await writeCiteDriveFile(folder, {
     version: 1,
-    projects: index.projects.filter((entry) => entry.id !== id),
+    lists: remapListIds(legacy.lists ?? [], idToKey),
+    snapshots: [],
   });
+  await removeFile(await joinPath(folder, "project.json"));
 }
 
-function mergeReferences(meta: ProjectFile, bibtex: string): LoadedReference[] {
-  const parsed = parseLibrary(bibtex);
-  const byKey = new Map(parsed.map((entry) => [entry.citationKey, entry]));
-  const used = new Set<string>();
-  const references: LoadedReference[] = [];
-
-  for (const item of meta.references) {
-    const entry = byKey.get(item.citationKey);
-    if (!entry) continue;
-    used.add(item.citationKey);
-    references.push({
-      id: item.id,
-      citationKey: entry.citationKey,
-      entryType: entry.entryType,
-      created: item.created,
-      json: entry.fields,
-    });
+async function migrateProjectFolder(path: string): Promise<void> {
+  const bibPath = await joinPath(path, "library.bib");
+  if (!(await exists(bibPath))) {
+    await writeText(bibPath, "");
   }
-
-  for (const entry of parsed) {
-    if (used.has(entry.citationKey)) continue;
-    references.push({
-      id: newId(),
-      citationKey: entry.citationKey,
-      entryType: entry.entryType,
-      created: nowIso(),
-      json: entry.fields,
-    });
+  const legacy = await readLegacyProject(path);
+  const current = await readCiteDriveFile(path);
+  const idToKey = new Map(
+    (legacy?.references ?? []).map((reference) => [reference.id, reference.citationKey]),
+  );
+  const lists = current.lists.length > 0 ? current.lists : remapListIds(legacy?.lists ?? [], idToKey);
+  const snapshots = current.snapshots.length > 0 ? current.snapshots : (legacy?.snapshots ?? []);
+  for (const snapshot of snapshots) {
+    await migrateSnapshotFolder(await joinPath(path, "snapshots", snapshot.id), idToKey);
   }
+  if (legacy || current.lists.length > 0 || current.snapshots.length > 0) {
+    await writeCiteDriveFile(path, { version: 1, lists, snapshots });
+  }
+  if (legacy) {
+    await removeFile(await joinPath(path, "project.json"));
+  }
+}
 
-  return references;
+function referencesFromBibtex(bibtex: string): LoadedReference[] {
+  return parseLibrary(bibtex).map((entry) => ({
+    id: entry.citationKey,
+    citationKey: entry.citationKey,
+    entryType: entry.entryType,
+    created: entry.citationKey,
+    json: entry.fields,
+  }));
 }
 
 function toParsed(reference: LoadedReference): ParsedLibraryEntry {
@@ -424,19 +455,26 @@ function toParsed(reference: LoadedReference): ParsedLibraryEntry {
 
 async function writeProject(project: LoadedProject): Promise<LoadedProject> {
   const bibtex = serializeLibrary(project.references.map(toParsed));
+  const name = folderName(project.path);
   const meta: ProjectFile = {
     ...project.meta,
+    id: name,
+    name,
     modified: nowIso(),
     references: project.references.map((reference) => ({
-      id: reference.id,
+      id: reference.citationKey,
       citationKey: reference.citationKey,
       created: reference.created,
     })),
   };
   try {
     await requireProjectFolder(project.path);
-    await writeText(await joinPath(project.path, "project.json"), `${JSON.stringify(meta, null, 2)}\n`);
     await writeText(await joinPath(project.path, "library.bib"), bibtex);
+    await writeCiteDriveFile(project.path, {
+      version: 1,
+      lists: meta.lists,
+      snapshots: meta.snapshots,
+    });
   } catch (error) {
     forgetCachedProject(project.path, project.meta.id);
     throw error;
@@ -448,27 +486,35 @@ async function writeProject(project: LoadedProject): Promise<LoadedProject> {
   } else {
     forgetCachedProject(project.path, project.meta.id);
   }
-  await rememberProject(loaded);
   bump();
   return loaded;
 }
 
 async function readProjectFromDisk(path: string): Promise<LoadedProject> {
-  const jsonPath = await joinPath(path, "project.json");
+  if (!(await isProjectFolder(path))) {
+    throw new Error("This folder is not a CiteDrive project. library.bib is missing.");
+  }
+  await migrateProjectFolder(path);
   const bibPath = await joinPath(path, "library.bib");
-  if (!(await exists(jsonPath))) {
-    throw new Error("This folder is not a CiteDrive project. project.json is missing.");
-  }
-  const meta = JSON.parse(await readText(jsonPath)) as ProjectFile;
   const bibtex = (await exists(bibPath)) ? await readText(bibPath) : "";
-  const references = mergeReferences(meta, bibtex);
-  const loaded = { path, meta, bibtex, references };
-  if (references.length !== meta.references.length) {
-    return writeProject(loaded);
-  }
+  const sidecar = await readCiteDriveFile(path);
   const stamp = await readProjectStamp(path);
+  const modified = stamp?.bib
+    ? new Date(stamp.bib.modifiedMs).toISOString()
+    : nowIso();
+  const name = folderName(path);
+  const references = referencesFromBibtex(bibtex);
+  const meta = emptyProject(name, name, modified);
+  meta.modified = modified;
+  meta.lists = sidecar.lists;
+  meta.snapshots = sidecar.snapshots;
+  meta.references = references.map((reference) => ({
+    id: reference.id,
+    citationKey: reference.citationKey,
+    created: reference.created,
+  }));
+  const loaded = { path, meta, bibtex, references };
   if (stamp) rememberCachedProject(loaded, stamp);
-  await rememberProject(loaded);
   return loaded;
 }
 
@@ -501,19 +547,20 @@ async function projectPathById(id: string): Promise<string> {
   if (cachedPath) return cachedPath;
 
   const workspace = await requireWorkspace();
+  const direct = await joinPath(workspace.path, id);
+  if (await isProjectFolder(direct)) {
+    projectPathByIdCache.set(id, direct);
+    return direct;
+  }
+
   const names = await readDir(workspace.path);
   for (const name of names) {
-    if (name.startsWith(".") || name === "workspace.json") continue;
+    if (name.startsWith(".")) continue;
     const path = await joinPath(workspace.path, name);
-    const jsonPath = await joinPath(path, "project.json");
-    if (!(await exists(jsonPath))) continue;
-    try {
-      const meta = JSON.parse(await readText(jsonPath)) as ProjectFile;
-      projectPathByIdCache.set(meta.id, path);
-      if (meta.id === id) return path;
-    } catch {
-      // Skip folders that are not readable projects.
-    }
+    if (!(await isProjectFolder(path))) continue;
+    const legacy = await readLegacyProject(path);
+    projectPathByIdCache.set(name, path);
+    if (name === id || legacy?.id === id) return path;
   }
   throw new Error("Project is not in the current workspace.");
 }
@@ -537,9 +584,9 @@ export async function listProjects(): Promise<LoadedProject[]> {
   const names = await readDir(workspace.path);
   const projects: LoadedProject[] = [];
   for (const name of names) {
-    if (name.startsWith(".") || name === "workspace.json") continue;
+    if (name.startsWith(".")) continue;
     const path = await joinPath(workspace.path, name);
-    if (!(await exists(await joinPath(path, "project.json")))) continue;
+    if (!(await isProjectFolder(path))) continue;
     try {
       projects.push(await loadProjectFromPath(path));
     } catch {
@@ -563,8 +610,8 @@ export async function createProject(name: string): Promise<LoadedProject> {
     throw new Error("The workspace folder is missing.");
   }
   await mkdir(path);
-  await mkdir(await joinPath(path, "snapshots"));
-  const meta = emptyProject(newId(), name.trim());
+  const folder = folderName(path);
+  const meta = emptyProject(folder, folder);
   const loaded: LoadedProject = { path, meta, bibtex: "", references: [] };
   return writeProject(loaded);
 }
@@ -579,8 +626,17 @@ export async function openProjectFolder(): Promise<LoadedProject | null> {
 
 export async function renameProject(id: string, name: string): Promise<LoadedProject> {
   const project = await loadProject(id);
-  project.meta = { ...project.meta, name: name.trim() };
-  return writeProject(project);
+  const workspace = await requireWorkspace();
+  const nextName = slugName(name);
+  const nextPath = await joinPath(workspace.path, nextName);
+  if (nextPath !== project.path) {
+    if (await exists(nextPath)) {
+      throw new Error("A folder with that project name already exists.");
+    }
+    await renamePath(project.path, nextPath);
+    forgetCachedProject(project.path, project.meta.id);
+  }
+  return loadProjectFromPath(nextPath);
 }
 
 export async function cloneProject(id: string, name: string): Promise<LoadedProject> {
@@ -594,9 +650,6 @@ export async function cloneProject(id: string, name: string): Promise<LoadedProj
   const cloned = await loadProjectFromPath(path);
   cloned.meta = {
     ...cloned.meta,
-    id: newId(),
-    name: name.trim(),
-    created: nowIso(),
     snapshots: [],
   };
   return writeProject(cloned);
@@ -606,7 +659,6 @@ export async function deleteProject(id: string): Promise<void> {
   const path = await projectPathById(id);
   await removeDir(path);
   forgetCachedProject(path, id);
-  await forgetProject(id);
   bump();
 }
 
@@ -690,13 +742,12 @@ export async function importBibtex(
   for (const entry of parseLibrary(bibtex)) {
     const citationKey = uniqueKey(entry.citationKey || "untitled", used);
     used.add(citationKey);
-    const id = newId();
-    importedIds.push(id);
+    importedIds.push(citationKey);
     project.references.push({
-      id,
+      id: citationKey,
       citationKey,
       entryType: entry.entryType || "misc",
-      created: nowIso(),
+      created: citationKey,
       json: entry.fields,
     });
   }
@@ -722,9 +773,19 @@ export async function updateBibtexEntry(id: string, bibtex: string): Promise<voi
     if (!parsed) {
       throw new Error("The BibTeX entry could not be parsed.");
     }
+    const previousId = reference.id;
     reference.citationKey = parsed.citationKey;
+    reference.id = parsed.citationKey;
     reference.entryType = parsed.entryType;
     reference.json = parsed.fields;
+    reference.created = parsed.citationKey;
+    if (previousId !== reference.id) {
+      for (const list of project.meta.lists) {
+        list.referenceIds = list.referenceIds.map((item) =>
+          item === previousId ? reference.id : item,
+        );
+      }
+    }
     await writeProject(project);
     return;
   }
@@ -762,9 +823,9 @@ export async function copyReferencesToProject(projectId: string, refIds: string[
     used.add(citationKey);
     target.references.push({
       ...reference,
-      id: newId(),
+      id: citationKey,
       citationKey,
-      created: nowIso(),
+      created: citationKey,
     });
   }
   await writeProject(target);
@@ -780,7 +841,11 @@ export async function saveSnapshot(projectId: string, name?: string): Promise<Pr
   await requireProjectFolder(project.path);
   const folder = await joinPath(project.path, "snapshots", snapshot.id);
   await mkdir(folder);
-  await writeText(await joinPath(folder, "project.json"), `${JSON.stringify(project.meta, null, 2)}\n`);
+  await writeCiteDriveFile(folder, {
+    version: 1,
+    lists: project.meta.lists,
+    snapshots: [],
+  });
   await writeText(await joinPath(folder, "library.bib"), serializeLibrary(project.references.map(toParsed)));
   project.meta.snapshots.unshift(snapshot);
   await writeProject(project);
@@ -790,17 +855,19 @@ export async function saveSnapshot(projectId: string, name?: string): Promise<Pr
 export async function restoreSnapshot(projectId: string, snapshotId: string): Promise<void> {
   const project = await loadProject(projectId);
   const folder = await joinPath(project.path, "snapshots", snapshotId);
-  const meta = JSON.parse(await readText(await joinPath(folder, "project.json"))) as ProjectFile;
+  await migrateSnapshotFolder(folder, new Map());
+  const sidecar = await readCiteDriveFile(folder);
   const bibtex = await readText(await joinPath(folder, "library.bib"));
+  const references = referencesFromBibtex(bibtex);
   const restored: LoadedProject = {
     path: project.path,
     meta: {
-      ...meta,
-      id: project.meta.id,
+      ...project.meta,
+      lists: sidecar.lists,
       snapshots: project.meta.snapshots,
     },
     bibtex,
-    references: mergeReferences(meta, bibtex),
+    references,
   };
   await writeProject(restored);
 }

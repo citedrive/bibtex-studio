@@ -72,7 +72,7 @@ export default function Dashboard() {
             <div className="flex flex-col gap-8">
               <h3 id="help">{workspace?.meta.name ?? "CiteDrive Workspace"}</h3>
               <p className="fs-12" style={{ color: "var(--clr-text-muted)", margin: 0 }}>
-                {"Projects live in this workspace as folders with project.json and library.bib."}
+                {"Projects live in this workspace as folders with library.bib."}
               </p>
               {workspace?.path ? (
                 <FolderPath
