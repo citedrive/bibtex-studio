@@ -76,7 +76,12 @@ fn read_text(path: String) -> Result<String, String> {
 fn write_text(path: String, contents: String) -> Result<(), String> {
     let target = path_buf(&path);
     if let Some(parent) = target.parent() {
-        fs::create_dir_all(parent).map_err(|error| error.to_string())?;
+        if !parent.exists() {
+            return Err(format!(
+                "Cannot write {} because the parent folder is missing.",
+                target.to_string_lossy()
+            ));
+        }
     }
     fs::write(target, contents).map_err(|error| error.to_string())
 }

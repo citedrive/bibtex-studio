@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 
-import { appDataDir, exists, isTauri, joinPath, readText, writeText } from "./storage";
+import { appDataDir, exists, isTauri, joinPath, mkdir, readText, writeText } from "./storage";
 
 export type OverleafMethod =
   | "upload"
@@ -111,6 +111,7 @@ export async function saveProjectSettings(
     }
   }
   file.projects = { ...(file.projects ?? {}), [projectId]: settings };
+  await mkdir(await appDataDir());
   await writeText(path, `${JSON.stringify(file, null, 2)}\n`);
 }
 

@@ -4,18 +4,26 @@ import Logotype from "../assets/Logotype";
 import { Button } from "../components/button/Button";
 import { Input } from "../components/formField/Input";
 import { Label } from "../components/formField/Label";
-import { createWorkspace, getWorkspace, openWorkspace } from "../core/local/store";
-import type { LoadedWorkspace } from "../core/local/types";
+import {
+  createWorkspace,
+  getWorkspace,
+  loadConfiguredWorkspace,
+  openWorkspace,
+  workspaceIssueMessage,
+} from "../core/local/store";
+import type { LoadedWorkspace, WorkspaceIssue } from "../core/local/types";
 
 type WorkspaceSetupProps = {
+  issue: WorkspaceIssue | null;
   onReady: (workspace: LoadedWorkspace) => void;
 };
 
-export default function WorkspaceSetup({ onReady }: WorkspaceSetupProps) {
+export default function WorkspaceSetup({ issue, onReady }: WorkspaceSetupProps) {
   const current = getWorkspace();
   const [name, setName] = useState("");
   const [creating, setCreating] = useState(false);
   const [opening, setOpening] = useState(false);
+  const [keeping, setKeeping] = useState(false);
 
   const handleCreate = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -86,6 +94,35 @@ export default function WorkspaceSetup({ onReady }: WorkspaceSetupProps) {
             {"Create a new workspace or open an existing folder. The path is saved and loaded on the next launch."}
           </p>
 
+          {issue ? (
+            <div
+              role="alert"
+              className="flex flex-col gap-8"
+              style={{
+                padding: 16,
+                border: "1px solid var(--clr-border)",
+                borderRadius: "var(--br-md)",
+              }}
+            >
+              <h2 className="fs-14 fw-600" style={{ margin: 0 }}>
+                {"Workspace unavailable"}
+              </h2>
+              <p className="fs-14" style={{ color: "var(--clr-text-muted)", margin: 0 }}>
+                {workspaceIssueMessage(issue)}
+              </p>
+              <p
+                className="fs-12"
+                style={{
+                  color: "var(--clr-text-muted)",
+                  margin: 0,
+                  overflowWrap: "anywhere",
+                }}
+              >
+                {issue.path}
+              </p>
+            </div>
+          ) : null}
+
           <form onSubmit={handleCreate} className="flex flex-col gap-16">
             <div>
               <h2 className="fs-14 fw-600" style={{ margin: "0 0 8px" }}>
@@ -114,7 +151,7 @@ export default function WorkspaceSetup({ onReady }: WorkspaceSetupProps) {
                 size="lg"
                 label={"Create Workspace"}
                 loading={creating}
-                disabled={!name.trim() || creating || opening}
+                disabled={!name.trim() || creating || opening || keeping}
               />
             </div>
           </form>
@@ -131,17 +168,26 @@ export default function WorkspaceSetup({ onReady }: WorkspaceSetupProps) {
                 size="lg"
                 label={"Open Workspace"}
                 loading={opening}
-                disabled={creating || opening}
+                disabled={creating || opening || keeping}
                 onClick={handleOpen}
               />
             </div>
           </div>
 
-          {current ? (
+          {current && !issue ? (
             <Button
               size="md"
               label={"Keep current workspace"}
-              onClick={() => onReady(current)}
+              loading={keeping}
+              disabled={creating || opening || keeping}
+              onClick={() => {
+                setKeeping(true);
+                void loadConfiguredWorkspace()
+                  .then((workspace) => {
+                    if (workspace) onReady(workspace);
+                  })
+                  .finally(() => setKeeping(false));
+              }}
             />
           ) : null}
         </div>

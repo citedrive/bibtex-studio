@@ -4,6 +4,7 @@ import { useStore } from "@nanostores/react";
 import { ToastProvider } from "./components/toast/useToast";
 import {
   loadConfiguredWorkspace,
+  workspaceIssue,
   workspaceRevision,
   workspaceSetupRequested,
 } from "./core/local/store";
@@ -28,6 +29,7 @@ const LoadingFallback = () => (
 function App() {
   const revision = useStore(workspaceRevision);
   const setupRequested = useStore(workspaceSetupRequested);
+  const issue = useStore(workspaceIssue);
   const [ready, setReady] = useState(false);
   const [workspace, setWorkspace] = useState<LoadedWorkspace | null>(null);
 
@@ -37,6 +39,21 @@ function App() {
       setReady(true);
     });
   }, [revision]);
+
+  useEffect(() => {
+    const revalidate = () => {
+      if (document.visibilityState === "hidden") return;
+      void loadConfiguredWorkspace().then((loaded) => {
+        setWorkspace(loaded);
+      });
+    };
+    window.addEventListener("focus", revalidate);
+    document.addEventListener("visibilitychange", revalidate);
+    return () => {
+      window.removeEventListener("focus", revalidate);
+      document.removeEventListener("visibilitychange", revalidate);
+    };
+  }, []);
 
   useEffect(() => {
     if (!isTauri()) return;
@@ -67,6 +84,7 @@ function App() {
           <LoadingFallback />
         ) : !workspace || setupRequested ? (
           <WorkspaceSetup
+            issue={issue}
             onReady={(next) => {
               setWorkspace(next);
               workspaceSetupRequested.set(false);
