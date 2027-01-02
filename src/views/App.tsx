@@ -1,9 +1,9 @@
 import { Settings } from "../features/settings/Settings";
 import CiteDriveLogoWithoutBorder from "../assets/icons/CiteDriveLogoWithoutBorder";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import Groups from "../features/groups/Groups";
 import Search from "../features/app/search-bar/Search";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Toolbar } from "../features/app/tool-bar/Toolbar";
 import ReferenceList from "../features/app/references/ReferenceList";
 import { BibtexEntryEditor } from "../features/bibtex-editor";
@@ -18,8 +18,15 @@ import { useLocalData } from "../core/local/hooks";
 
 function Project() {
   const { uuid, title } = useParams();
+  const navigate = useNavigate();
   const project = useLocalData(() => loadProject(uuid || ""), [uuid], !uuid);
   const [isViewExtended, setIsViewExtended] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (project.error?.message === "Project is not in the current workspace.") {
+      navigate("/", { replace: true });
+    }
+  }, [navigate, project.error]);
   const [editorOpen, setEditorOpen] = useState<boolean>(false);
   const [editorId, setEditorId] = useState<string | null>(null);
   const LENGTH = 25;

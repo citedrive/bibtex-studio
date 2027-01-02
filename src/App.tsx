@@ -11,6 +11,12 @@ import {
 } from "./core/local/store";
 import { isTauri, startWorkspaceWatch } from "./core/local/storage";
 import type { LoadedWorkspace } from "./core/local/types";
+import { projectStore } from "./core/stores/projectStore";
+import { resetListState } from "./core/stores/listStore";
+import { resetIds } from "./core/stores/selectedIdsStore";
+import { resetTags } from "./core/stores/tagStore";
+import { $searchInput } from "./core/stores/searchStore";
+import { resetPaginationWithCount } from "./core/stores/paginationStore";
 import WorkspaceSetup from "./views/WorkspaceSetup";
 import { AppUpdateBanner } from "./features/app-update/AppUpdateBanner";
 
@@ -27,6 +33,18 @@ const LoadingFallback = () => (
   </div>
 );
 
+function resetProjectView() {
+  projectStore.set({ projectId: "", projectName: "" });
+  resetListState();
+  resetIds();
+  resetTags();
+  $searchInput.set("");
+  resetPaginationWithCount();
+  if (window.location.hash !== "#/" && window.location.hash !== "") {
+    window.location.hash = "#/";
+  }
+}
+
 function App() {
   const revision = useStore(workspaceRevision);
   const setupRequested = useStore(workspaceSetupRequested);
@@ -40,6 +58,11 @@ function App() {
       setReady(true);
     });
   }, [revision]);
+
+  useEffect(() => {
+    if (!ready || workspace) return;
+    resetProjectView();
+  }, [ready, workspace]);
 
   useEffect(() => {
     const revalidate = () => {
@@ -110,6 +133,9 @@ function App() {
           <WorkspaceSetup
             issue={issue}
             onReady={(next) => {
+              if (!workspace || workspace.path !== next.path) {
+                resetProjectView();
+              }
               setWorkspace(next);
               workspaceSetupRequested.set(false);
             }}
